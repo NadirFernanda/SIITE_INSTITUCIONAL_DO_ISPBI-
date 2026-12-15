@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\InvestigacaoCientifica;
 
 use App\Http\Controllers\Controller;
 use App\Models\Concurso;
@@ -18,13 +18,13 @@ class ConcursoController extends Controller
     {
         Gate::authorize('viewAny', Concurso::class);
         $concursos = Concurso::withCount('inscricoes')->orderByDesc('publish_at')->paginate(20);
-        return view('admin.concursos.index', compact('concursos'));
+        return view('investigacao-cientifica.concursos.index', compact('concursos'));
     }
 
     public function create()
     {
         Gate::authorize('create', Concurso::class);
-        return view('admin.concursos.create');
+        return view('investigacao-cientifica.concursos.create');
     }
 
     public function store(Request $request)
@@ -76,13 +76,13 @@ class ConcursoController extends Controller
             }
         }
 
-        return redirect()->route('admin.concursos.index')->with('status', 'Concurso criado.');
+        return redirect()->route('investigacao.concursos.index')->with('status', 'Concurso criado.');
     }
 
     public function edit(Concurso $concurso)
     {
         Gate::authorize('update', $concurso);
-        return view('admin.concursos.edit', compact('concurso'));
+        return view('investigacao-cientifica.concursos.edit', compact('concurso'));
     }
 
     /**
@@ -90,7 +90,7 @@ class ConcursoController extends Controller
      */
     public function show(Concurso $concurso)
     {
-        return redirect()->route('admin.concursos.edit', $concurso);
+        return redirect()->route('investigacao.concursos.edit', $concurso);
     }
 
     public function update(Request $request, Concurso $concurso)
@@ -139,7 +139,7 @@ class ConcursoController extends Controller
             }
         }
 
-        return redirect()->route('admin.concursos.index')->with('status', 'Concurso atualizado.');
+        return redirect()->route('investigacao.concursos.index')->with('status', 'Concurso atualizado.');
     }
 
     /**
@@ -223,7 +223,7 @@ class ConcursoController extends Controller
             } catch (\Throwable $e) { }
         }
         $concurso->delete();
-        return redirect()->route('admin.concursos.index')->with('status', 'Concurso removido.');
+        return redirect()->route('investigacao.concursos.index')->with('status', 'Concurso removido.');
     }
 
     public function destroyAttachment($id)
@@ -299,7 +299,7 @@ class ConcursoController extends Controller
         }
 
         $alerts = $query->orderByDesc('created_at')->paginate(25)->appends($request->only('all'));
-        return view('admin.concursos.alerts', compact('alerts'));
+        return view('investigacao-cientifica.concursos.alerts', compact('alerts'));
     }
 
     /**
@@ -366,7 +366,7 @@ class ConcursoController extends Controller
         }
 
         $subscribers = $query->orderByDesc('created_at')->paginate(25)->withQueryString();
-        return view('admin.concursos.subscribers', compact('subscribers', 'concurso'));
+        return view('investigacao-cientifica.concursos.subscribers', compact('subscribers', 'concurso'));
     }
 
     /**

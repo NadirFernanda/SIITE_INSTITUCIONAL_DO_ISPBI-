@@ -36,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecureHeaders::class);
         $middleware->alias([
             'admin'      => \App\Http\Middleware\EnsureUserIsAdmin::class,
+            'investigacao_cientifica' => \App\Http\Middleware\EnsureUserIsInvestigacaoCientifica::class,
             'tecnico'    => \App\Http\Middleware\EnsureUserIsTecnico::class,
             'subcomissao_lancamento' => \App\Http\Middleware\EnsureUserIsSubcomissaoLancamento::class,
             'daac'       => \App\Http\Middleware\EnsureUserIsDAAC::class,

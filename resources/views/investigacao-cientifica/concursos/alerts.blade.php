@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.investigacao-cientifica')
 
 @section('content')
 <div style="max-width:1000px;margin:0 auto;padding:36px 24px 48px;">
@@ -6,7 +6,7 @@
     {{-- Header --}}
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px;">
         <div style="display:flex;align-items:center;gap:14px;">
-            <a href="{{ route('admin.concursos.index') }}"
+            <a href="{{ route('investigacao.concursos.index') }}"
                style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#f1f5f9;border:1px solid #e2e8f0;color:#475569;text-decoration:none;"
                onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -16,7 +16,7 @@
                 <p style="color:#64748b;font-size:0.95rem;margin:0;">{{ $alerts->total() }} assinante{{ $alerts->total() !== 1 ? 's' : '' }} registados</p>
             </div>
         </div>
-        <a href="{{ route('admin.concursos.alerts.export') }}"
+        <a href="{{ route('investigacao.concursos.alerts.export') }}"
            style="display:inline-flex;align-items:center;gap:8px;background:#16a34a;color:#fff;font-weight:700;font-size:0.9rem;padding:10px 20px;border-radius:10px;text-decoration:none;"
            onmouseover="this.style.background='#15803d'" onmouseout="this.style.background='#16a34a'">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>

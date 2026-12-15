@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.investigacao-cientifica')
 
 @section('content')
 <div style="max-width:1080px;margin:0 auto;padding:36px 24px 48px;">
@@ -10,13 +10,13 @@
             <p style="color:#64748b;font-size:0.95rem;margin:0;">{{ $concursos->total() }} concurso{{ $concursos->total() !== 1 ? 's' : '' }} registados</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="{{ route('admin.concursos.alerts') }}"
+            <a href="{{ route('investigacao.concursos.alerts') }}"
                style="display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#374151;font-weight:600;font-size:0.9rem;text-decoration:none;"
                onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
                 Assinantes
             </a>
-            <a href="{{ route('admin.concursos.create') }}"
+            <a href="{{ route('investigacao.concursos.create') }}"
                style="display:inline-flex;align-items:center;gap:8px;background:#1e3a5f;color:#fff;font-weight:700;font-size:0.95rem;padding:11px 22px;border-radius:10px;text-decoration:none;box-shadow:0 2px 8px rgba(21,101,192,0.25);"
                onmouseover="this.style.background='#0f1f3d'" onmouseout="this.style.background='#1e3a5f'">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -37,7 +37,7 @@
     <div style="background:#fff;border-radius:16px;box-shadow:0 1px 8px rgba(0,0,0,0.07);padding:64px 32px;text-align:center;">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 16px;display:block;"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8l-2 4h12l-2-4z"/></svg>
         <p style="color:#94a3b8;font-size:1.05rem;margin:0;">Nenhum concurso publicado ainda.</p>
-        <a href="{{ route('admin.concursos.create') }}" style="display:inline-block;margin-top:18px;background:#1e3a5f;color:#fff;font-weight:600;padding:10px 24px;border-radius:8px;text-decoration:none;font-size:0.95rem;">Criar primeiro concurso</a>
+        <a href="{{ route('investigacao.concursos.create') }}" style="display:inline-block;margin-top:18px;background:#1e3a5f;color:#fff;font-weight:600;padding:10px 24px;border-radius:8px;text-decoration:none;font-size:0.95rem;">Criar primeiro concurso</a>
     </div>
     @else
     <div style="display:grid;gap:14px;">
@@ -82,16 +82,16 @@
 
                 {{-- Actions --}}
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
-                    <a href="{{ route('admin.concursos.inscricoes.index', $c) }}"
+                    <a href="{{ route('investigacao.concursos.inscricoes.index', $c) }}"
                        style="display:inline-flex;align-items:center;gap:5px;padding:8px 10px;border-radius:8px;background:#eaeff5;color:#1e3a5f;text-decoration:none;border:1px solid #c7d2e0;font-size:0.82rem;font-weight:700;">
                         Inscrições ({{ $c->inscricoes_count }})
                     </a>
-                    <a href="{{ route('admin.concursos.edit', $c) }}" title="Editar"
+                    <a href="{{ route('investigacao.concursos.edit', $c) }}" title="Editar"
                        style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#eaeff5;color:#0f1f3d;text-decoration:none;border:1px solid #c7d2e0;"
                        onmouseover="this.style.background='#eaeff5'" onmouseout="this.style.background='#eaeff5'">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                     </a>
-                    <form action="{{ route('admin.concursos.resend-alerts', $c) }}" method="POST" style="display:inline;"
+                    <form action="{{ route('investigacao.concursos.resend-alerts', $c) }}" method="POST" style="display:inline;"
                           onsubmit="return confirm('Reenviar alertas deste concurso para assinantes?')">
                         @csrf
                         <button type="submit" title="Reenviar alertas"
@@ -100,7 +100,7 @@
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                         </button>
                     </form>
-                    <form action="{{ route('admin.concursos.destroy', $c) }}" method="POST" style="display:inline;"
+                    <form action="{{ route('investigacao.concursos.destroy', $c) }}" method="POST" style="display:inline;"
                           onsubmit="return confirm('Remover ' + @json($c->title) + '?')">
                         @csrf
                         @method('DELETE')

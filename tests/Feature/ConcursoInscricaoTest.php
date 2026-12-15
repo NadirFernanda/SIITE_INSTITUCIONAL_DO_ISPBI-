@@ -2,6 +2,8 @@
 
 use App\Models\Concurso;
 use App\Models\ConcursoInscricao;
+use App\Models\Project;
+use App\Models\RevistaSubmission;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -64,7 +66,7 @@ test('concursos fechados ou em rascunho não recebem inscrições', function () 
     $this->get(route('concursos.inscricao.create', $concurso))->assertNotFound();
 });
 
-test('apenas administradores gerem e descarregam documentos de concursos', function () {
+test('apenas o departamento e administradores gerem e descarregam documentos de concursos', function () {
     Storage::fake('local');
     $concurso = concursoAberto();
     $inscricao = $concurso->inscricoes()->create([
@@ -75,17 +77,92 @@ test('apenas administradores gerem e descarregam documentos de concursos', funct
     ]);
     Storage::disk('local')->put($inscricao->documento_path, '%PDF-test');
 
-    $this->get(route('admin.concursos.inscricoes.index', $concurso))->assertRedirect();
+    $this->get(route('investigacao.concursos.inscricoes.index', $concurso))->assertRedirect(route('investigacao.login'));
     $this->actingAs(utilizadorConcurso('alumni'))
-        ->get(route('admin.concursos.inscricoes.documento', [$concurso, $inscricao]))
-        ->assertRedirect(route('login'));
+        ->get(route('investigacao.concursos.inscricoes.documento', [$concurso, $inscricao]))
+        ->assertForbidden();
 
-    $this->actingAs(utilizadorConcurso('admin'))
-        ->get(route('admin.concursos.inscricoes.index', $concurso))
+    $this->actingAs(utilizadorConcurso('investigacao_cientifica'))
+        ->get(route('investigacao.concursos.inscricoes.index', $concurso))
         ->assertOk()->assertSee('Ana Silva');
-    $this->patch(route('admin.concursos.inscricoes.update', [$concurso, $inscricao]), [
+    $this->patch(route('investigacao.concursos.inscricoes.update', [$concurso, $inscricao]), [
         'estado' => 'em_analise',
     ])->assertRedirect();
     expect($inscricao->fresh()->estado)->toBe('em_analise');
-    $this->get(route('admin.concursos.inscricoes.documento', [$concurso, $inscricao]))->assertOk();
+    $this->get(route('investigacao.concursos.inscricoes.documento', [$concurso, $inscricao]))->assertOk();
+});
+
+test('o Departamento de Investigação Científica tem painel próprio e o administrador conserva acesso', function () {
+    $this->get(route('investigacao.login'))->assertOk()->assertSee('Departamento de Investigação Científica');
+    $this->get('/admin/concursos')->assertRedirect(route('login'));
+
+    $admin = utilizadorConcurso('admin');
+    $this->actingAs($admin)->get(route('investigacao.concursos.index'))->assertOk();
+    $this->get('/admin/concursos')->assertRedirect(route('investigacao.concursos.index'));
+    $this->get(route('admin.usuarios'))->assertOk();
+    $this->get(route('admin.projects.index'))->assertOk();
+    $this->get(route('admin.revistas'))->assertOk();
+
+    $gestor = utilizadorConcurso('investigacao_cientifica');
+    $this->actingAs($gestor)->get(route('investigacao.concursos.index'))->assertOk();
+    $this->get(route('investigacao.projects.index'))->assertOk();
+    $this->get(route('investigacao.revistas'))->assertOk();
+    $this->get('/admin/candidaturas')->assertRedirect(route('login'));
+});
+
+test('o login próprio aceita o gestor científico e o administrador mas recusa outros perfis', function () {
+    $gestor = utilizadorConcurso('investigacao_cientifica');
+    $this->post(route('investigacao.login.store'), [
+        'email' => $gestor->email, 'password' => 'password',
+    ])->assertRedirect(route('investigacao.dashboard'));
+
+    $this->post(route('investigacao.logout'))->assertRedirect(route('investigacao.login'));
+
+    $admin = utilizadorConcurso('admin');
+    $this->post(route('investigacao.login.store'), [
+        'email' => $admin->email, 'password' => 'password',
+    ])->assertRedirect(route('investigacao.dashboard'));
+    $this->post(route('investigacao.logout'))->assertRedirect(route('investigacao.login'));
+
+    $tecnico = utilizadorConcurso('tecnico');
+    $this->post(route('investigacao.login.store'), [
+        'email' => $tecnico->email, 'password' => 'password',
+    ])->assertSessionHasErrors('email');
+    $this->get(route('investigacao.concursos.index'))->assertRedirect(route('investigacao.login'));
+});
+
+test('o administrador pode criar uma conta para o Departamento de Investigação Científica', function () {
+    $this->actingAs(utilizadorConcurso('admin'))
+        ->post(route('admin.usuarios.store'), [
+            'name' => 'Gestora Científica',
+            'email' => 'investigacao@example.test',
+            'password' => 'SenhaSegura123',
+            'password_confirmation' => 'SenhaSegura123',
+            'role' => 'investigacao_cientifica',
+        ])->assertRedirect(route('admin.usuarios'));
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'investigacao@example.test',
+        'role' => 'investigacao_cientifica',
+    ]);
+});
+
+test('o departamento gere projectos e publica artigos existentes na revista', function () {
+    $this->actingAs(utilizadorConcurso('investigacao_cientifica'))
+        ->post(route('investigacao.projects.store'), [
+            'title' => 'Estudo do Bié', 'status' => 'em_curso',
+        ])->assertRedirect(route('investigacao.projects.index'));
+    expect(Project::where('title', 'Estudo do Bié')->exists())->toBeTrue();
+
+    $artigo = RevistaSubmission::create([
+        'author' => 'Ana Silva',
+        'title' => 'Artigo científico',
+        'description' => 'Resumo do artigo',
+        'link' => 'https://example.test/artigo',
+        'status' => 'pending',
+    ]);
+    $this->post(route('investigacao.revistas.publish', $artigo->id))
+        ->assertRedirect(route('investigacao.revistas'));
+    expect($artigo->fresh()->status)->toBe('published');
+    expect($artigo->fresh()->published_at)->not->toBeNull();
 });

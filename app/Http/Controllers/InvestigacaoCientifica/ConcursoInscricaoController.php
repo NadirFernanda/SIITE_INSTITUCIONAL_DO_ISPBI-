@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\InvestigacaoCientifica;
 
 use App\Http\Controllers\Controller;
 use App\Models\Concurso;
@@ -30,7 +30,7 @@ class ConcursoInscricaoController extends Controller
 
         $inscricoes = $query->paginate(20)->withQueryString();
 
-        return view('admin.concursos.inscricoes', compact('concurso', 'inscricoes'));
+        return view('investigacao-cientifica.concursos.inscricoes', compact('concurso', 'inscricoes'));
     }
 
     public function show(Concurso $concurso, ConcursoInscricao $inscricao)
@@ -38,7 +38,7 @@ class ConcursoInscricaoController extends Controller
         Gate::authorize('viewAny', Concurso::class);
         abort_unless($inscricao->concurso_id === $concurso->id, 404);
 
-        return view('admin.concursos.inscricao', compact('concurso', 'inscricao'));
+        return view('investigacao-cientifica.concursos.inscricao', compact('concurso', 'inscricao'));
     }
 
     public function update(Request $request, Concurso $concurso, ConcursoInscricao $inscricao)

@@ -5,7 +5,8 @@
 
     <div style="margin-bottom:28px;">
         <h1 style="font-size:1.6rem;font-weight:700;color:#1a2332;margin:0 0 4px;">Utilizadores</h1>
-        <p style="color:#64748b;font-size:0.95rem;margin:0;">Contas internas com acesso ao painel — os alumni são geridos no painel Alumni.</p>
+        <p style="color:#64748b;font-size:0.95rem;margin:0;">Contas internas com acesso aos respetivos painéis — os alumni são geridos no painel Alumni.</p>
+        <p style="color:#64748b;font-size:0.88rem;margin:8px 0 0;">O perfil Investigação Científica acede pelo <a href="{{ route('investigacao.login') }}" style="color:#1e3a5f;font-weight:700;">painel do Departamento de Investigação Científica</a>.</p>
     </div>
 
     {{-- Flash --}}
@@ -22,10 +23,10 @@
         </div>
     @endif
 
-    {{-- Criar técnico --}}
+    {{-- Criar utilizador interno --}}
     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:26px 28px;margin-bottom:28px;">
         <h2 style="font-size:1rem;font-weight:700;color:#1e3a5f;margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid #f1f5f9;">
-            Criar Novo Técnico
+            Criar Novo Utilizador
         </h2>
         <form method="POST" action="{{ route('admin.usuarios.store') }}" autocomplete="off">
             @csrf
@@ -68,6 +69,9 @@
                 <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
                     <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem;min-width:160px;flex:0 0 auto;">
                         <input type="radio" name="role" value="tecnico" checked style="accent-color:#1e3a5f;flex-shrink:0;"> <span style="white-space:normal;">Técnico <small style="color:#94a3b8;display:block;">(painel candidaturas)</small></span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem;min-width:160px;flex:0 0 auto;">
+                        <input type="radio" name="role" value="investigacao_cientifica" style="accent-color:#1e3a5f;flex-shrink:0;"> <span style="white-space:normal;">Investigação Científica <small style="color:#94a3b8;display:block;">(painel científico)</small></span>
                     </label>
                     <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem;min-width:160px;flex:0 0 auto;">
                         <input type="radio" name="role" value="daac" style="accent-color:#1e3a5f;flex-shrink:0;"> <span style="white-space:normal;">DAAC <small style="color:#94a3b8;display:block;">(assinar comprovativos)</small></span>
@@ -163,6 +167,8 @@
                             <span style="background:#eaeff5;color:#1e3a5f;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">Admin</span>
                         @elseif($u->role === 'tecnico')
                             <span style="background:#dcfce7;color:#15803d;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">Técnico</span>
+                        @elseif($u->role === 'investigacao_cientifica')
+                            <span style="background:#eaeff5;color:#1e3a5f;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">Investigação Científica</span>
                         @elseif($u->role === 'daac')
                             <span style="background:#eaeff5;color:#1e3a5f;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">DAAC</span>
                         @elseif($u->role === 'secretaria')

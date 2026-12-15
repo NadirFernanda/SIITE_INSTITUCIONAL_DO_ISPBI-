@@ -1,4 +1,4 @@
-@extends('layouts.site')
+@extends($layout ?? 'layouts.site')
 
 @section('content')
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -22,7 +22,7 @@
             </div>
             <div class="mt-4 flex items-center gap-3 justify-end">
                 <a href="{{ route('revista') }}" target="_blank" class="text-sm text-gray-600 hover:underline">Ver site público</a>
-                <a href="{{ route('admin.revistas') }}" class="inline-flex items-center gap-2 bg-[#1e3a5f] text-white px-4 py-2 rounded-md shadow-sm hover:bg-[#1e3a5f] text-sm font-medium">
+                <a href="{{ route($routePrefix.'.revistas') }}" class="inline-flex items-center gap-2 bg-[#1e3a5f] text-white px-4 py-2 rounded-md shadow-sm hover:bg-[#1e3a5f] text-sm font-medium">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5z" /></svg>
                     <span>Atualizar</span>
                 </a>
@@ -50,7 +50,7 @@
                     </select>
                     <div class="flex gap-2">
                         <button class="px-4 py-2 bg-blue-600 text-white rounded">Filtrar</button>
-                        <a href="{{ route('admin.revistas') }}" class="px-4 py-2 bg-blue-600 text-white rounded text-sm">Limpar</a>
+                        <a href="{{ route($routePrefix.'.revistas') }}" class="px-4 py-2 bg-blue-600 text-white rounded text-sm">Limpar</a>
                     </div>
                 </form>
             </div>
@@ -74,7 +74,7 @@
                                 <tr class="hover:bg-gray-50 transition-colors">
                                     <td class="px-4 py-4 text-sm text-gray-700">{{ $s->id }}</td>
                                     <td class="px-4 py-4 text-sm text-gray-700">{{ $s->author }}</td>
-                                    <td class="px-4 py-4 text-sm font-medium text-[#1e3a5f]"><a href="{{ route('admin.revistas.show', $s->id) }}" class="hover:underline">{{ $s->title }}</a></td>
+                                    <td class="px-4 py-4 text-sm font-medium text-[#1e3a5f]"><a href="{{ route($routePrefix.'.revistas.show', $s->id) }}" class="hover:underline">{{ $s->title }}</a></td>
                                     <td class="px-4 py-4 text-sm text-gray-700">{{ $s->category ?? '-' }}</td>
                                     <td class="px-4 py-4 text-sm">
                                         @if($s->status === 'published')
@@ -85,14 +85,14 @@
                                     </td>
                                     <td class="px-4 py-4 text-sm text-gray-500">{{ $s->created_at->format('Y-m-d') }}</td>
                                     <td class="px-4 py-4 text-sm text-right flex gap-2 justify-end">
-                                        <a href="{{ route('admin.revistas.edit', $s->id) }}" class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium bg-[#1e3a5f] text-white rounded-md hover:bg-[#1e3a5f] transition">Editar</a>
+                                        <a href="{{ route($routePrefix.'.revistas.edit', $s->id) }}" class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium bg-[#1e3a5f] text-white rounded-md hover:bg-[#1e3a5f] transition">Editar</a>
                                         @if($s->status !== 'published')
-                                            <form action="{{ route('admin.revistas.publish', $s->id) }}" method="POST" style="display:inline">
+                                            <form action="{{ route($routePrefix.'.revistas.publish', $s->id) }}" method="POST" style="display:inline">
                                                 @csrf
                                                 <button class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium bg-green-600 text-white rounded-md hover:bg-green-700 transition">Publicar</button>
                                             </form>
                                         @endif
-                                        <form action="{{ route('admin.revistas.destroy', $s->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Eliminar submissão?');">
+                                        <form action="{{ route($routePrefix.'.revistas.destroy', $s->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Eliminar submissão?');">
                                             @csrf
                                             @method('DELETE')
                                             <button class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium bg-red-600 text-white rounded-md hover:bg-red-700 transition">Eliminar</button>

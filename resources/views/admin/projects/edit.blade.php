@@ -1,10 +1,10 @@
-@extends('layouts.site')
+@extends($layout ?? 'layouts.site')
 
 @section('content')
 <div class="max-w-3xl mx-auto px-4 py-8">
     <h1 class="text-2xl font-bold mb-4">Editar Projecto</h1>
 
-    <form method="POST" action="{{ route('admin.projects.update', $project) }}">
+    <form method="POST" action="{{ route($routePrefix.'.projects.update', $project) }}">
         @csrf
         @method('PUT')
         <div class="mb-4">
@@ -32,7 +32,7 @@
 
         <div class="flex gap-3">
             <button class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
-            <a href="{{ route('admin.projects.index') }}" class="px-4 py-2 border rounded">Cancelar</a>
+            <a href="{{ route($routePrefix.'.projects.index') }}" class="px-4 py-2 border rounded">Cancelar</a>
         </div>
     </form>
 </div>

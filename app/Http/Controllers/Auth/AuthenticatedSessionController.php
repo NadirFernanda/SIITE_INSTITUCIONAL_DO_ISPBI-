@@ -37,7 +37,7 @@ class AuthenticatedSessionController extends Controller
 
         $allowed = [
             'admin', 'tecnico', 'daac', 'lancamento', 'alumni', 'presidencia', 'secretaria',
-            'subcomissaocorrecao', 'subcomissaolancamento', 'professor'
+            'subcomissaocorrecao', 'subcomissaolancamento', 'professor', 'investigacaocientifica'
         ];
 
         if (! in_array($normRole, $allowed, true)) {
@@ -60,6 +60,7 @@ class AuthenticatedSessionController extends Controller
         // Resolve destination
         $destination = match(true) {
             $normRole === 'admin' => route('admin', absolute: false),
+            $normRole === 'investigacaocientifica' => route('investigacao.dashboard', absolute: false),
             $normRole === 'daac' => route('daac.candidaturas.index', absolute: false),
             $normRole === 'tecnico' => route('tecnico.candidaturas.index', absolute: false),
             $normRole === 'lancamento' || $normRole === 'subcomissaolancamento' => route('lancamento.salas.index', absolute: false),

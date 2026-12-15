@@ -15,7 +15,7 @@
             </div>
             <div>
                 <h1 style="margin:0;font-size:1.25rem;font-weight:700;color:#1a2332;">{{ $usuario->name }}</h1>
-                <div style="color:#64748b;margin-top:4px;">{{ $usuario->email }} • <strong style="color:#475569">{{ ucfirst($usuario->role) }}</strong></div>
+                <div style="color:#64748b;margin-top:4px;">{{ $usuario->email }} • <strong style="color:#475569">{{ $usuario->role === 'investigacao_cientifica' ? 'Departamento de Investigação Científica' : ucfirst($usuario->role) }}</strong></div>
             </div>
         </div>
 

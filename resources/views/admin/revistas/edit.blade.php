@@ -1,10 +1,10 @@
-@extends('layouts.site')
+@extends($layout ?? 'layouts.site')
 
 @section('content')
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <h1 class="text-2xl font-bold mb-4">Editar Submissão #{{ $s->id }}</h1>
 
-        <form action="{{ route('admin.revistas.update', $s->id) }}" method="POST">
+        <form action="{{ route($routePrefix.'.revistas.update', $s->id) }}" method="POST">
             @csrf
             @method('PUT')
             <div class="grid grid-cols-1 gap-4 bg-white p-6 rounded shadow">
@@ -57,7 +57,7 @@
                 </label>
 
                 <div class="flex justify-end">
-                    <a href="{{ route('admin.revistas') }}" class="mr-3 px-4 py-2 border rounded">Cancelar</a>
+                    <a href="{{ route($routePrefix.'.revistas') }}" class="mr-3 px-4 py-2 border rounded">Cancelar</a>
                     <button class="bg-blue-600 text-white px-4 py-2 rounded">Salvar</button>
                 </div>
             </div>

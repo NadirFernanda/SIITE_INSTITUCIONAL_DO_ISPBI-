@@ -8,22 +8,22 @@ use Illuminate\Http\Request;
 
 class ProjectController extends Controller
 {
-    public function __construct()
+    private function panel(): array
     {
-        // Defence-in-depth: enforce both auth AND admin at controller level
-        // in addition to the route-group middleware.
-        $this->middleware(['auth', 'admin']);
+        return request()->routeIs('investigacao.*')
+            ? ['layout' => 'layouts.investigacao-cientifica', 'routePrefix' => 'investigacao']
+            : ['layout' => 'layouts.site', 'routePrefix' => 'admin'];
     }
 
     public function index()
     {
         $projects = Project::orderBy('created_at', 'desc')->paginate(20);
-        return view('admin.projects.index', compact('projects'));
+        return view('admin.projects.index', compact('projects') + $this->panel());
     }
 
     public function create()
     {
-        return view('admin.projects.create');
+        return view('admin.projects.create', $this->panel());
     }
 
     public function store(Request $request)
@@ -39,12 +39,12 @@ class ProjectController extends Controller
         ]);
 
         Project::create($data);
-        return redirect()->route('admin.projects.index')->with('success', 'Projecto criado.');
+        return redirect()->route($this->panel()['routePrefix'].'.projects.index')->with('success', 'Projecto criado.');
     }
 
     public function edit(Project $project)
     {
-        return view('admin.projects.edit', compact('project'));
+        return view('admin.projects.edit', compact('project') + $this->panel());
     }
 
     public function update(Request $request, Project $project)
@@ -60,12 +60,12 @@ class ProjectController extends Controller
         ]);
 
         $project->update($data);
-        return redirect()->route('admin.projects.index')->with('success', 'Projecto actualizado.');
+        return redirect()->route($this->panel()['routePrefix'].'.projects.index')->with('success', 'Projecto actualizado.');
     }
 
     public function destroy(Project $project)
     {
         $project->delete();
-        return redirect()->route('admin.projects.index')->with('success', 'Projecto eliminado.');
+        return redirect()->route($this->panel()['routePrefix'].'.projects.index')->with('success', 'Projecto eliminado.');
     }
 }

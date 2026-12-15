@@ -1,11 +1,11 @@
-@extends('layouts.admin')
+@extends('layouts.investigacao-cientifica')
 
 @section('content')
 <div style="max-width:680px;margin:0 auto;padding:36px 24px 48px;">
 
     {{-- Header --}}
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;">
-        <a href="{{ route('admin.concursos.index') }}"
+        <a href="{{ route('investigacao.concursos.index') }}"
            style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#f1f5f9;border:1px solid #e2e8f0;color:#475569;text-decoration:none;"
            onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -25,7 +25,7 @@
     </div>
     @endif
 
-    <form id="concurso-form" action="{{ route('admin.concursos.store') }}" method="POST" enctype="multipart/form-data">
+    <form id="concurso-form" action="{{ route('investigacao.concursos.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         {{-- Card: Conteúdo --}}
@@ -94,7 +94,7 @@
                         <option value="Investigação Científica" {{ old('area')==='Investigação Científica'?'selected':'' }}>Investigação Científica</option>
                     </select>
                 </div>
-                @include('admin.concursos._inscricoes-config')
+                @include('investigacao-cientifica.concursos._inscricoes-config')
             </div>
         </div>
 
@@ -116,7 +116,7 @@
         </div>
 
         <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;">
-            <a href="{{ route('admin.concursos.index') }}"
+            <a href="{{ route('investigacao.concursos.index') }}"
                style="padding:11px 22px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#374151;font-weight:600;font-size:0.95rem;text-decoration:none;"
                onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'">Cancelar</a>
             <button type="submit"

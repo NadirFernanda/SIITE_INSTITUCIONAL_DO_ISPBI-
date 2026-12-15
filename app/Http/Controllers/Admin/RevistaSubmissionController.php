@@ -8,6 +8,13 @@ use Illuminate\Http\Request;
 
 class RevistaSubmissionController extends Controller
 {
+    private function panel(): array
+    {
+        return request()->routeIs('investigacao.*')
+            ? ['layout' => 'layouts.investigacao-cientifica', 'routePrefix' => 'investigacao']
+            : ['layout' => 'layouts.site', 'routePrefix' => 'admin'];
+    }
+
     public function index()
     {
         $query = RevistaSubmission::query();
@@ -27,19 +34,19 @@ class RevistaSubmissionController extends Controller
         }
 
         $submissions = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
-        return view('admin.revistas.index', compact('submissions'));
+        return view('admin.revistas.index', compact('submissions') + $this->panel());
     }
 
     public function show($id)
     {
         $s = RevistaSubmission::findOrFail($id);
-        return view('admin.revistas.show', compact('s'));
+        return view('admin.revistas.show', compact('s') + $this->panel());
     }
 
     public function edit($id)
     {
         $s = RevistaSubmission::findOrFail($id);
-        return view('admin.revistas.edit', compact('s'));
+        return view('admin.revistas.edit', compact('s') + $this->panel());
     }
 
     public function update(Request $request, $id)
@@ -63,7 +70,7 @@ class RevistaSubmissionController extends Controller
             $s->save();
         }
 
-        return redirect()->route('admin.revistas')->with('status', 'Submissão atualizada.');
+        return redirect()->route($this->panel()['routePrefix'].'.revistas')->with('status', 'Submissão atualizada.');
     }
 
     public function publish($id)
@@ -72,13 +79,13 @@ class RevistaSubmissionController extends Controller
         $s->status = 'published';
         $s->published_at = now();
         $s->save();
-        return redirect()->route('admin.revistas')->with('status', 'Artigo publicado.');
+        return redirect()->route($this->panel()['routePrefix'].'.revistas')->with('status', 'Artigo publicado.');
     }
 
     public function destroy($id)
     {
         $s = RevistaSubmission::findOrFail($id);
         $s->delete();
-        return redirect()->route('admin.revistas')->with('status', 'Submissão eliminada.');
+        return redirect()->route($this->panel()['routePrefix'].'.revistas')->with('status', 'Submissão eliminada.');
     }
 }

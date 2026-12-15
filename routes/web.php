@@ -223,37 +223,49 @@ Route::get('/investigacao', function () {
     return app(App\Http\Controllers\ProjectController::class)->index();
 })->name('investigacao');
 
+// Painel do Departamento de Investigação Científica, separado da admissão académica.
+Route::prefix('departamento-investigacao-cientifica')->name('investigacao.')->group(function () {
+    Route::get('login', [App\Http\Controllers\InvestigacaoCientifica\AuthController::class, 'create'])->name('login');
+    Route::post('login', [App\Http\Controllers\InvestigacaoCientifica\AuthController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
+
+    Route::middleware(['investigacao_cientifica', 'throttle:1000,1'])->group(function () {
+        Route::get('/', function () {
+            return view('investigacao-cientifica.dashboard', [
+                'concursos' => \App\Models\Concurso::count(),
+                'inscricoes' => \App\Models\ConcursoInscricao::count(),
+                'projectos' => \App\Models\Project::count(),
+                'artigosPendentes' => \App\Models\RevistaSubmission::where('status', 'pending')->count(),
+            ]);
+        })->name('dashboard');
+        Route::post('logout', [App\Http\Controllers\InvestigacaoCientifica\AuthController::class, 'destroy'])->name('logout');
+
+        Route::resource('projectos', AdminProjectController::class)->except(['show'])->parameters(['projectos' => 'project'])->names('projects');
+        Route::get('revista/submissoes', [App\Http\Controllers\Admin\RevistaSubmissionController::class, 'index'])->name('revistas');
+        Route::post('revista/{id}/publicar', [App\Http\Controllers\Admin\RevistaSubmissionController::class, 'publish'])->name('revistas.publish');
+        Route::get('revista/{id}', [App\Http\Controllers\Admin\RevistaSubmissionController::class, 'show'])->name('revistas.show');
+        Route::get('revista/{id}/editar', [App\Http\Controllers\Admin\RevistaSubmissionController::class, 'edit'])->name('revistas.edit');
+        Route::put('revista/{id}', [App\Http\Controllers\Admin\RevistaSubmissionController::class, 'update'])->name('revistas.update');
+        Route::delete('revista/{id}', [App\Http\Controllers\Admin\RevistaSubmissionController::class, 'destroy'])->name('revistas.destroy');
+
+        Route::get('concursos/alerts', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'alerts'])->name('concursos.alerts');
+        Route::get('concursos/alerts/export', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'alertsExport'])->name('concursos.alerts.export');
+        Route::get('concursos/{concurso}/inscricoes', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'index'])->name('concursos.inscricoes.index');
+        Route::get('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'show'])->name('concursos.inscricoes.show');
+        Route::patch('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'update'])->name('concursos.inscricoes.update');
+        Route::get('concursos/{concurso}/inscricoes/{inscricao}/documento', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'documento'])->name('concursos.inscricoes.documento');
+        Route::get('concursos/{concurso}/subscribers', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'subscribers'])->name('concursos.subscribers');
+        Route::get('concursos/{concurso}/subscribers/export', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'subscribersExport'])->name('concursos.subscribers.export');
+        Route::post('concursos/{concurso}/resend-alerts', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'resendAlerts'])->name('concursos.resend-alerts');
+        Route::post('concursos/{concurso}/resend-alerts-all', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'resendAlertsAll'])->name('concursos.resend-alerts-all');
+        Route::delete('concursos/attachments/{id}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'destroyAttachment'])->name('concursos.attachments.destroy');
+        Route::resource('concursos', App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class);
+    });
+});
+
 // Admin CRUD for projects
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin', 'throttle:1000,1'])->group(function () {
-    Route::resource('projects', AdminProjectController::class)->parameters(['projects' => 'project']);
-
-    // Explicit admin routes for concursos that must be registered BEFORE the
-    // resource route to avoid collisions with the implicit `{concurso}` binding
-    // (e.g. '/admin/concursos/alerts' would otherwise be interpreted as an id).
-    // Global subscribers list + export
-    Route::get('concursos/alerts', [App\Http\Controllers\Admin\ConcursoController::class, 'alerts'])->name('concursos.alerts');
-    Route::get('concursos/alerts/export', [App\Http\Controllers\Admin\ConcursoController::class, 'alertsExport'])->name('concursos.alerts.export');
-
-    Route::get('concursos/{concurso}/inscricoes', [App\Http\Controllers\Admin\ConcursoInscricaoController::class, 'index'])->name('concursos.inscricoes.index');
-    Route::get('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\Admin\ConcursoInscricaoController::class, 'show'])->name('concursos.inscricoes.show');
-    Route::patch('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\Admin\ConcursoInscricaoController::class, 'update'])->name('concursos.inscricoes.update');
-    Route::get('concursos/{concurso}/inscricoes/{inscricao}/documento', [App\Http\Controllers\Admin\ConcursoInscricaoController::class, 'documento'])->name('concursos.inscricoes.documento');
-
-    // Per-concurso subscribers (filtered by concurso.area) and export
-    Route::get('concursos/{concurso}/subscribers', [App\Http\Controllers\Admin\ConcursoController::class, 'subscribers'])->name('concursos.subscribers');
-    Route::get('concursos/{concurso}/subscribers/export', [App\Http\Controllers\Admin\ConcursoController::class, 'subscribersExport'])->name('concursos.subscribers.export');
-
-    // Manual resend action for a specific concurso
-    Route::post('concursos/{concurso}/resend-alerts', [App\Http\Controllers\Admin\ConcursoController::class, 'resendAlerts'])->name('concursos.resend-alerts');
-    // Manual resend to ALL subscribers (ignore consent/area)
-    Route::post('concursos/{concurso}/resend-alerts-all', [App\Http\Controllers\Admin\ConcursoController::class, 'resendAlertsAll'])->name('concursos.resend-alerts-all');
-
-    // Delete attachment route for concursos (named under admin. prefix)
-    Route::delete('concursos/attachments/{id}', [App\Http\Controllers\Admin\ConcursoController::class, 'destroyAttachment'])->name('concursos.attachments.destroy');
-
-    // Now register the resource routes for concursos (will not intercept the
-    // explicit routes defined above)
-    Route::resource('concursos', App\Http\Controllers\Admin\ConcursoController::class);
+    Route::get('concursos', fn () => redirect()->route('investigacao.concursos.index'))->name('concursos.index');
+    Route::resource('projects', AdminProjectController::class)->except(['show'])->parameters(['projects' => 'project']);
 
     // Revista submissions moderation
     Route::get('revistas/submissions', [App\Http\Controllers\Admin\RevistaSubmissionController::class, 'index'])->name('revistas');

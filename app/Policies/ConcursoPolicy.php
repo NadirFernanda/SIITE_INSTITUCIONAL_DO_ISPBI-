@@ -10,33 +10,32 @@ class ConcursoPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('admin');
+        return in_array($user->role, ['investigacao_cientifica', 'admin'], true);
     }
 
     public function view(User $user, Concurso $concurso): bool
     {
-        // Published concursos are public; drafts only visible to admin
-        return $concurso->status === 'published' || $user->hasRole('admin');
+        return $concurso->status === 'published' || in_array($user->role, ['investigacao_cientifica', 'admin'], true);
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('admin');
+        return in_array($user->role, ['investigacao_cientifica', 'admin'], true);
     }
 
     public function update(User $user, Concurso $concurso): bool
     {
-        return $user->hasRole('admin');
+        return in_array($user->role, ['investigacao_cientifica', 'admin'], true);
     }
 
     public function delete(User $user, Concurso $concurso): bool
     {
-        return $user->hasRole('admin');
+        return in_array($user->role, ['investigacao_cientifica', 'admin'], true);
     }
 
     public function restore(User $user, Concurso $concurso): bool
     {
-        return $user->hasRole('admin');
+        return in_array($user->role, ['investigacao_cientifica', 'admin'], true);
     }
 
     /**
@@ -44,6 +43,6 @@ class ConcursoPolicy
      */
     public function forceDelete(User $user, Concurso $concurso): bool
     {
-        return $user->hasRole('admin');
+        return in_array($user->role, ['investigacao_cientifica', 'admin'], true);
     }
 }

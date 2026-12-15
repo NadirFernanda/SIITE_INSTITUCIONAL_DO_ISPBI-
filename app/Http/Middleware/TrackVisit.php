@@ -12,7 +12,7 @@ class TrackVisit
 {
     // Prefixos de rotas a ignorar (painel admin/portal/API)
     private const SKIP_PREFIXES = [
-        'admin', 'tecnico', 'daac', 'lancamento', 'portal',
+        'admin', 'tecnico', 'daac', 'lancamento', 'portal', 'departamento-investigacao-cientifica',
         '_debugbar', 'telescope', 'horizon', 'up',
     ];
 

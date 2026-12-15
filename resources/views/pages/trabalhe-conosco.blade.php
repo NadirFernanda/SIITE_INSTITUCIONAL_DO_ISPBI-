@@ -37,11 +37,11 @@
       </div>
 
       @if($concursos->isEmpty())
-        @if(Auth::check() && Auth::user()->hasRole('admin'))
+        @if(Auth::check() && in_array(Auth::user()->role, ['investigacao_cientifica', 'admin'], true))
           <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded text-sm text-yellow-800">
             <strong>Diagnóstico (admin):</strong>
             Existem <strong>{{ $allCount }}</strong> concursos no painel administrativo, dos quais <strong>{{ $publishedCount }}</strong> estão marcados como "published".
-            Atualmente nenhum concurso aparece como aberto nesta página. Verifique o campo <em>status</em> e a data <em>publish_at</em> em <a href="{{ route('admin.concursos.index') }}" class="underline">Painel Admin</a>.
+            Atualmente nenhum concurso aparece como aberto nesta página. Verifique o campo <em>status</em> e a data <em>publish_at</em> em <a href="{{ route('investigacao.concursos.index') }}" class="underline">Departamento de Investigação Científica</a>.
           </div>
         @else
           <div class="bg-white p-6 rounded shadow text-center text-gray-700">

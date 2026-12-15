@@ -1,4 +1,4 @@
-@extends('layouts.site')
+@extends($layout ?? 'layouts.site')
 
 @section('content')
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
@@ -11,8 +11,8 @@
             <p class="text-sm">Filiação: {{ $s->affiliation }}</p>
             <p class="text-sm">Observações: {{ $s->notes }}</p>
             <div class="mt-4">
-                <a href="{{ route('admin.revistas.edit', $s->id) }}" class="px-3 py-2 bg-yellow-500 text-white rounded">Editar</a>
-                <a href="{{ route('admin.revistas') }}" class="ml-2 px-3 py-2 border rounded">Voltar</a>
+                <a href="{{ route($routePrefix.'.revistas.edit', $s->id) }}" class="px-3 py-2 bg-yellow-500 text-white rounded">Editar</a>
+                <a href="{{ route($routePrefix.'.revistas') }}" class="ml-2 px-3 py-2 border rounded">Voltar</a>
             </div>
         </div>
     </div>
