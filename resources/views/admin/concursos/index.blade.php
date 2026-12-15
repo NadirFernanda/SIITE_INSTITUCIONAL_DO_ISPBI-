@@ -6,7 +6,7 @@
     {{-- Header --}}
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px;">
         <div>
-            <h1 style="font-size:1.75rem;font-weight:800;color:#1a202c;margin:0 0 4px;">Concursos</h1>
+            <h1 style="font-size:1.75rem;font-weight:800;color:#1a202c;margin:0 0 4px;">Concursos Públicos</h1>
             <p style="color:#64748b;font-size:0.95rem;margin:0;">{{ $concursos->total() }} concurso{{ $concursos->total() !== 1 ? 's' : '' }} registados</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -82,6 +82,10 @@
 
                 {{-- Actions --}}
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+                    <a href="{{ route('admin.concursos.inscricoes.index', $c) }}"
+                       style="display:inline-flex;align-items:center;gap:5px;padding:8px 10px;border-radius:8px;background:#eaeff5;color:#1e3a5f;text-decoration:none;border:1px solid #c7d2e0;font-size:0.82rem;font-weight:700;">
+                        Inscrições ({{ $c->inscricoes_count }})
+                    </a>
                     <a href="{{ route('admin.concursos.edit', $c) }}" title="Editar"
                        style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:#eaeff5;color:#0f1f3d;text-decoration:none;border:1px solid #c7d2e0;"
                        onmouseover="this.style.background='#eaeff5'" onmouseout="this.style.background='#eaeff5'">
