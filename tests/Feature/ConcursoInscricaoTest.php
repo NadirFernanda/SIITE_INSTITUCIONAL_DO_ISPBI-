@@ -56,6 +56,69 @@ test('inscrições públicas são guardadas fora das candidaturas académicas', 
     ])->assertSessionHasErrors('bi');
 });
 
+test('concurso com lista documental recebe PDFs separados e protege cada ficheiro', function () {
+    Storage::fake('local');
+    $concurso = concursoAberto();
+    $concurso->update([
+        'perfil_documental' => 'docente',
+        'documentos_exigidos' => ['Bilhete de Identidade', 'Certificado de habilitações', 'Curriculum Vitae documentado'],
+    ]);
+
+    $dados = [
+        'nome' => 'Ana Silva',
+        'bi' => '123456789LA001',
+        'email' => 'ana@example.test',
+        'telefone' => '923000000',
+        'consentimento' => '1',
+        'documentos' => [
+            UploadedFile::fake()->create('bi.pdf', 100, 'application/pdf'),
+            UploadedFile::fake()->create('habilitacoes.pdf', 100, 'application/pdf'),
+        ],
+    ];
+
+    $this->get(route('concursos.inscricao.create', $concurso))
+        ->assertOk()->assertSee('Curriculum Vitae documentado');
+    $this->post(route('concursos.inscricao.store', $concurso), $dados)
+        ->assertSessionHasErrors('documentos.2');
+    $this->assertDatabaseCount('concurso_inscricoes', 0);
+
+    $dados['documentos'] = [
+        UploadedFile::fake()->create('bi.pdf', 100, 'application/pdf'),
+        UploadedFile::fake()->create('habilitacoes.pdf', 100, 'application/pdf'),
+        UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
+    ];
+    $this->post(route('concursos.inscricao.store', $concurso), $dados)
+        ->assertRedirect(route('trabalhe-conosco'));
+
+    $inscricao = ConcursoInscricao::sole();
+    expect($inscricao->documentos)->toHaveCount(3);
+    foreach ($inscricao->documentos as $documento) {
+        Storage::disk('local')->assertExists($documento['path']);
+    }
+
+    $download = route('investigacao.concursos.inscricoes.documentos', [$concurso, $inscricao, 2]);
+    $this->get($download)->assertRedirect(route('investigacao.login'));
+    $this->actingAs(utilizadorConcurso('investigacao_cientifica'))->get($download)->assertOk();
+    $this->get(route('investigacao.concursos.inscricoes.documentos', [$concurso, $inscricao, 3]))->assertNotFound();
+});
+
+test('o departamento configura os documentos exigidos em cada concurso', function () {
+    $this->actingAs(utilizadorConcurso('investigacao_cientifica'))
+        ->post(route('investigacao.concursos.store'), [
+            'title' => 'Concurso Docente 2026',
+            'status' => 'draft',
+            'perfil_documental' => 'docente',
+            'documentos_exigidos' => "Bilhete de Identidade\nDiploma académico\nCurriculum Vitae documentado",
+            'aceita_inscricoes' => '1',
+        ])->assertRedirect(route('investigacao.concursos.index'));
+
+    $concurso = Concurso::sole();
+    expect($concurso->perfil_documental)->toBe('docente');
+    expect($concurso->documentos_exigidos)->toBe([
+        'Bilhete de Identidade', 'Diploma académico', 'Curriculum Vitae documentado',
+    ]);
+});
+
 test('concursos fechados ou em rascunho não recebem inscrições', function () {
     $concurso = concursoAberto();
     $concurso->update(['inscricoes_ate' => now()->subDay()->toDateString()]);

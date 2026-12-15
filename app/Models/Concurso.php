@@ -12,13 +12,14 @@ class Concurso extends Model
 
     protected $fillable = [
         'title', 'summary', 'body', 'status', 'publish_at', 'created_by', 'area',
-        'aceita_inscricoes', 'inscricoes_ate',
+        'aceita_inscricoes', 'inscricoes_ate', 'perfil_documental', 'documentos_exigidos',
     ];
 
     protected $casts = [
         'publish_at' => 'datetime',
         'aceita_inscricoes' => 'boolean',
         'inscricoes_ate' => 'date',
+        'documentos_exigidos' => 'array',
     ];
 
     public function inscricoes()

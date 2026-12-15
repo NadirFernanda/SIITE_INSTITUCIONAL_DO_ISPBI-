@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Concurso;
 use App\Models\ConcursoAlert;
 use App\Models\ConcursoAttachment;
+use App\Support\ConcursoDocumentos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use App\Mail\ConcursoPublished;
 
 class ConcursoController extends Controller
@@ -38,10 +40,13 @@ class ConcursoController extends Controller
             'publish_at' => 'nullable|date',
             'aceita_inscricoes' => 'sometimes|boolean',
             'inscricoes_ate' => 'nullable|date',
+            'perfil_documental' => 'required|in:geral,docente',
+            'documentos_exigidos' => 'nullable|string|max:2000',
             'attachments.*' => 'file|mimes:pdf,doc,docx|max:10240',
         ]);
 
         $data['aceita_inscricoes'] = $request->boolean('aceita_inscricoes');
+        $data['documentos_exigidos'] = $this->documentosExigidos($data, true);
 
         $concurso = Concurso::create($data + ['created_by' => auth()->id()]);
 
@@ -104,10 +109,13 @@ class ConcursoController extends Controller
             'publish_at' => 'nullable|date',
             'aceita_inscricoes' => 'sometimes|boolean',
             'inscricoes_ate' => 'nullable|date',
+            'perfil_documental' => 'required|in:geral,docente',
+            'documentos_exigidos' => 'nullable|string|max:2000',
             'attachments.*' => 'file|mimes:pdf,doc,docx|max:10240',
         ]);
 
         $data['aceita_inscricoes'] = $request->boolean('aceita_inscricoes');
+        $data['documentos_exigidos'] = $this->documentosExigidos($data, false);
 
         $was = $concurso->status;
         $concurso->update($data);
@@ -140,6 +148,22 @@ class ConcursoController extends Controller
         }
 
         return redirect()->route('investigacao.concursos.index')->with('status', 'Concurso atualizado.');
+    }
+
+    private function documentosExigidos(array $data, bool $novo): ?array
+    {
+        $texto = trim((string) ($data['documentos_exigidos'] ?? ''));
+        $nomes = $texto === ''
+            ? ($novo ? ConcursoDocumentos::sugestoes($data['perfil_documental']) : null)
+            : ConcursoDocumentos::normalizar($texto);
+
+        if ($nomes !== null && (count($nomes) > 12 || collect($nomes)->contains(fn ($nome) => mb_strlen($nome) > 120))) {
+            throw ValidationException::withMessages([
+                'documentos_exigidos' => 'Indique no máximo 12 documentos, com até 120 caracteres por linha.',
+            ]);
+        }
+
+        return $nomes;
     }
 
     /**

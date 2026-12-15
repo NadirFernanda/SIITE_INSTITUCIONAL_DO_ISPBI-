@@ -25,7 +25,7 @@
                 @endif
             </div>
             <div class="p-6">
-                <p class="text-sm text-gray-600 mb-6">Preencha os seus dados e anexe um PDF com os documentos exigidos no edital. Este formulário é exclusivo para o concurso indicado acima.</p>
+                <p class="text-sm text-gray-600 mb-6">Preencha os seus dados e anexe os documentos indicados abaixo. Confirme também as condições do edital deste concurso.</p>
 
                 @if($errors->any())
                     <div role="alert" class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
@@ -54,10 +54,24 @@
                             <input id="telefone" name="telefone" type="tel" value="{{ old('telefone') }}" required maxlength="40" autocomplete="tel" class="w-full rounded-lg border-gray-300 focus:border-[#1e3a5f] focus:ring-[#1e3a5f]">
                         </div>
                     </div>
-                    <div>
-                        <label for="documento" class="block text-sm font-semibold text-gray-700 mb-1">Documentos de candidatura em PDF * <span class="font-normal text-gray-500">(máximo 10 MB)</span></label>
-                        <input id="documento" name="documento" type="file" accept=".pdf,application/pdf" required class="block w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-700">
-                    </div>
+                    @if($concurso->documentos_exigidos)
+                        <fieldset class="rounded-lg border border-gray-200 p-4 space-y-4">
+                            <legend class="px-2 font-bold text-[#1e3a5f]">Documentos obrigatórios</legend>
+                            @foreach($concurso->documentos_exigidos as $indice => $nome)
+                                <div>
+                                    <label for="documento-{{ $indice }}" class="block text-sm font-semibold text-gray-700 mb-1">{{ $nome }} *</label>
+                                    <input id="documento-{{ $indice }}" name="documentos[{{ $indice }}]" type="file" accept=".pdf,application/pdf" required class="block w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-700">
+                                    <p class="text-xs text-gray-500 mt-1">PDF, máximo 10 MB.</p>
+                                </div>
+                            @endforeach
+                        </fieldset>
+                    @else
+                        <div>
+                            <label for="documento" class="block text-sm font-semibold text-gray-700 mb-1">Documentos de candidatura em PDF * <span class="font-normal text-gray-500">(máximo 10 MB)</span></label>
+                            <input id="documento" name="documento" type="file" accept=".pdf,application/pdf" required class="block w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-700">
+                            <p class="text-xs text-gray-500 mt-1">Junte num único PDF os documentos pedidos no edital.</p>
+                        </div>
+                    @endif
                     <div>
                         <label for="observacoes" class="block text-sm font-semibold text-gray-700 mb-1">Observações <span class="font-normal text-gray-500">(opcional)</span></label>
                         <textarea id="observacoes" name="observacoes" rows="4" maxlength="2000" class="w-full rounded-lg border-gray-300 focus:border-[#1e3a5f] focus:ring-[#1e3a5f]">{{ old('observacoes') }}</textarea>

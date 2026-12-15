@@ -60,4 +60,15 @@ class ConcursoInscricaoController extends Controller
 
         return Storage::disk('local')->download($inscricao->documento_path, 'inscricao-'.$inscricao->id.'.pdf');
     }
+
+    public function documentos(Concurso $concurso, ConcursoInscricao $inscricao, int $indice)
+    {
+        Gate::authorize('viewAny', Concurso::class);
+        abort_unless($inscricao->concurso_id === $concurso->id, 404);
+
+        $documento = ($inscricao->documentos ?? [])[$indice] ?? null;
+        abort_unless($documento && Storage::disk('local')->exists($documento['path']), 404);
+
+        return Storage::disk('local')->download($documento['path'], 'documento-'.$inscricao->id.'-'.($indice + 1).'.pdf');
+    }
 }

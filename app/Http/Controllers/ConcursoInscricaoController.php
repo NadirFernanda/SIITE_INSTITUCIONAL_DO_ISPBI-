@@ -24,35 +24,61 @@ class ConcursoInscricaoController extends Controller
             $request->merge(['bi' => mb_strtoupper(trim((string) $request->input('bi')))]);
         }
 
+        $exigidos = $concurso->documentos_exigidos ?? [];
+        $regrasDocumentos = $exigidos
+            ? collect($exigidos)->keys()->mapWithKeys(fn ($indice) => ["documentos.$indice" => ['required', 'file', 'mimes:pdf', 'max:10240']])->all()
+            : ['documento' => ['required', 'file', 'mimes:pdf', 'max:10240']];
+
         $data = $request->validate([
             'nome' => ['required', 'string', 'max:255'],
             'bi' => ['required', 'string', 'max:40', Rule::unique('concurso_inscricoes', 'bi')->where('concurso_id', $concurso->id)],
             'email' => ['required', 'email', 'max:255'],
             'telefone' => ['required', 'string', 'max:40'],
             'observacoes' => ['nullable', 'string', 'max:2000'],
-            'documento' => ['required', 'file', 'mimes:pdf', 'max:10240'],
+            ...$regrasDocumentos,
             'consentimento' => ['accepted'],
         ], [
             'bi.unique' => 'Já existe uma inscrição com este BI neste concurso.',
             'documento.mimes' => 'O documento deve estar em formato PDF.',
+            'documentos.*.mimes' => 'Todos os documentos devem estar em formato PDF.',
         ]);
 
-        $file = $request->file('documento');
-        $path = $file->store('concursos/inscricoes', 'local');
-        abort_unless($path, 500, 'Não foi possível guardar o documento. Tente novamente.');
-
+        $guardados = [];
         try {
+            foreach ($exigidos as $indice => $nome) {
+                $ficheiro = $request->file("documentos.$indice");
+                $caminho = $ficheiro->store('concursos/inscricoes', 'local');
+                abort_unless($caminho, 500, 'Não foi possível guardar os documentos. Tente novamente.');
+                $guardados[] = [
+                    'nome' => $nome,
+                    'path' => $caminho,
+                    'ficheiro' => basename($ficheiro->getClientOriginalName()),
+                ];
+            }
+
+            if (! $exigidos) {
+                $ficheiro = $request->file('documento');
+                $caminho = $ficheiro->store('concursos/inscricoes', 'local');
+                abort_unless($caminho, 500, 'Não foi possível guardar o documento. Tente novamente.');
+                $guardados[] = [
+                    'nome' => 'Documentos de candidatura',
+                    'path' => $caminho,
+                    'ficheiro' => basename($ficheiro->getClientOriginalName()),
+                ];
+            }
+
             $concurso->inscricoes()->create([
                 'nome' => $data['nome'],
                 'bi' => $data['bi'],
                 'email' => $data['email'],
                 'telefone' => $data['telefone'],
                 'observacoes' => $data['observacoes'] ?? null,
-                'documento_path' => $path,
-                'documento_nome' => basename($file->getClientOriginalName()),
+                'documento_path' => $guardados[0]['path'],
+                'documento_nome' => $guardados[0]['ficheiro'],
+                'documentos' => $exigidos ? $guardados : null,
             ]);
         } catch (\Throwable $e) {
-            Storage::disk('local')->delete($path);
+            Storage::disk('local')->delete(array_column($guardados, 'path'));
             throw $e;
         }
 

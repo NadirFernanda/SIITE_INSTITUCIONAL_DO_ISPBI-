@@ -253,6 +253,7 @@ Route::prefix('departamento-investigacao-cientifica')->name('investigacao.')->gr
         Route::get('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'show'])->name('concursos.inscricoes.show');
         Route::patch('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'update'])->name('concursos.inscricoes.update');
         Route::get('concursos/{concurso}/inscricoes/{inscricao}/documento', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'documento'])->name('concursos.inscricoes.documento');
+        Route::get('concursos/{concurso}/inscricoes/{inscricao}/documentos/{indice}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'documentos'])->whereNumber('indice')->name('concursos.inscricoes.documentos');
         Route::get('concursos/{concurso}/subscribers', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'subscribers'])->name('concursos.subscribers');
         Route::get('concursos/{concurso}/subscribers/export', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'subscribersExport'])->name('concursos.subscribers.export');
         Route::post('concursos/{concurso}/resend-alerts', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'resendAlerts'])->name('concursos.resend-alerts');

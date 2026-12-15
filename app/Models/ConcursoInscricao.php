@@ -10,8 +10,10 @@ class ConcursoInscricao extends Model
 
     protected $fillable = [
         'concurso_id', 'nome', 'bi', 'email', 'telefone', 'observacoes',
-        'documento_path', 'documento_nome', 'estado',
+        'documento_path', 'documento_nome', 'documentos', 'estado',
     ];
+
+    protected $casts = ['documentos' => 'array'];
 
     public function concurso()
     {

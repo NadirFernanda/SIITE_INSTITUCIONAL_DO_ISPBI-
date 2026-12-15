@@ -17,7 +17,18 @@
             <div><dt style="color:#64748b;font-size:0.8rem;">Telefone</dt><dd style="margin:4px 0 0;font-weight:600;">{{ $inscricao->telefone }}</dd></div>
         </dl>
         @if($inscricao->observacoes)<div style="border-top:1px solid #e2e8f0;margin-top:20px;padding-top:16px;"><strong style="color:#1e3a5f;">Observações</strong><p style="white-space:pre-wrap;color:#374151;">{{ $inscricao->observacoes }}</p></div>@endif
-        <a href="{{ route('investigacao.concursos.inscricoes.documento', [$concurso, $inscricao]) }}" style="display:inline-block;margin-top:20px;background:#eaeff5;color:#1e3a5f;border-radius:8px;padding:10px 16px;text-decoration:none;font-weight:700;">Descarregar documentos (PDF)</a>
+        @if($inscricao->documentos)
+            <div style="border-top:1px solid #e2e8f0;margin-top:20px;padding-top:16px;">
+                <strong style="color:#1e3a5f;">Documentos anexados</strong>
+                <ul style="list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px;">
+                    @foreach($inscricao->documentos as $indice => $documento)
+                        <li><a href="{{ route('investigacao.concursos.inscricoes.documentos', [$concurso, $inscricao, $indice]) }}" style="color:#1e3a5f;font-weight:600;">{{ $documento['nome'] }}</a> <span style="color:#64748b;font-size:0.85rem;">({{ $documento['ficheiro'] }})</span></li>
+                    @endforeach
+                </ul>
+            </div>
+        @else
+            <a href="{{ route('investigacao.concursos.inscricoes.documento', [$concurso, $inscricao]) }}" style="display:inline-block;margin-top:20px;background:#eaeff5;color:#1e3a5f;border-radius:8px;padding:10px 16px;text-decoration:none;font-weight:700;">Descarregar documentos (PDF)</a>
+        @endif
     </div>
 
     <form method="POST" action="{{ route('investigacao.concursos.inscricoes.update', [$concurso, $inscricao]) }}" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;">
