@@ -7,16 +7,27 @@ const { langPath } = require('@tesseract.js-data/por');
 
 let worker;
 
-function ghostscript(args) {
+function ghostscript(args, timeout = 15000) {
     const result = spawnSync('gs', ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', ...args], {
-        timeout: 15000,
+        timeout,
         maxBuffer: 256 * 1024,
         encoding: 'utf8',
     });
     if (result.error || result.status !== 0) {
         throw new Error('invalid-pdf');
     }
-    return result.stdout;
+    return result;
+}
+
+function pageBoxes(file) {
+    const output = ghostscript(['-sDEVICE=bbox', file], 30000).stderr;
+    const boxes = output.split(/\r?\n/)
+        .filter((line) => line.startsWith('%%HiResBoundingBox:'))
+        .map((line) => line.slice('%%HiResBoundingBox:'.length).trim().split(/\s+/).map(Number));
+    if (boxes.length === 0 || boxes.some((box) => box.length !== 4 || box.some((value) => !Number.isFinite(value)))) {
+        throw new Error('invalid-pages');
+    }
+    return boxes;
 }
 
 function inkRatio(file) {
@@ -43,42 +54,52 @@ function inkRatio(file) {
     if (magic !== 'P5' || !width || !height || maximum !== 255 || offset >= bytes.length) {
         throw new Error('invalid-render');
     }
-    if (bytes[offset] === 13 && bytes[offset + 1] === 10) offset += 2;
-    else offset++;
+    offset += bytes[offset] === 13 && bytes[offset + 1] === 10 ? 2 : 1;
     if (bytes.length - offset < width * height) throw new Error('invalid-render');
 
     let dark = 0;
     let sampled = 0;
-    for (let i = 0; i < width * height; i += 4) {
-        if (bytes[offset + i] < 230) dark++;
-        sampled++;
+    for (let y = Math.floor(height * 0.05); y < Math.ceil(height * 0.95); y += 2) {
+        for (let x = Math.floor(width * 0.05); x < Math.ceil(width * 0.95); x += 2) {
+            if (bytes[offset + y * width + x] < 230) dark++;
+            sampled++;
+        }
     }
     return dark / sampled;
 }
 
 async function inspect(document) {
     const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'isp-concurso-'));
-    const pgm = path.join(temporary, 'page.pgm');
-    const png = path.join(temporary, 'page.png');
     try {
-        ghostscript(['-dFirstPage=1', '-dLastPage=1', '-sPAPERSIZE=a4', '-dFIXEDMEDIA', '-dPDFFitPage', '-r110', '-sDEVICE=pgmraw', `-sOutputFile=${pgm}`, document.path]);
-        const ink_ratio = inkRatio(pgm);
-        if (ink_ratio < 0.001) return { text: '', ink_ratio };
+        const boxes = pageBoxes(document.path);
+        if (boxes.length > 100) return { text: '', blank_page: null, pages: boxes.length, error: 'too-many-pages' };
+        const blank = boxes.findIndex(([left, bottom, right, top]) => right - left < 0.5 || top - bottom < 0.5);
+        if (blank >= 0) return { text: '', blank_page: blank + 1, pages: boxes.length };
 
-        let text = ghostscript(['-dFirstPage=1', '-dLastPage=2', '-sDEVICE=txtwrite', '-sOutputFile=-', document.path]);
+        ghostscript(['-sPAPERSIZE=a4', '-dFIXEDMEDIA', '-dPDFFitPage', '-r50', '-sDEVICE=pgmraw', `-sOutputFile=${path.join(temporary, 'page-%04d.pgm')}`, document.path], 30000);
+        const rendered = fs.readdirSync(temporary).filter((file) => /^page-\d+\.pgm$/.test(file)).sort();
+        if (rendered.length !== boxes.length) throw new Error('invalid-pages');
+        const sparse = rendered.findIndex((file) => inkRatio(path.join(temporary, file)) < 0.0007);
+        if (sparse >= 0) return { text: '', blank_page: sparse + 1, pages: boxes.length };
+
+        let text = ghostscript(['-dFirstPage=1', '-dLastPage=2', '-sDEVICE=txtwrite', '-sOutputFile=-', document.path]).stdout;
         if (text.replace(/[^\p{L}\p{N}]/gu, '').length < 25) {
-            ghostscript(['-dFirstPage=1', '-dLastPage=1', '-sPAPERSIZE=a4', '-dFIXEDMEDIA', '-dPDFFitPage', '-r160', '-sDEVICE=pnggray', `-sOutputFile=${png}`, document.path]);
             worker ??= await createWorker('por', 1, { langPath, cacheMethod: 'none' });
-            const recognition = await worker.recognize(png);
-            text = recognition.data.text;
+            const pagesToRead = Math.min(document.identity ? 2 : 1, boxes.length);
+            const recognized = [];
+            for (let page = 1; page <= pagesToRead; page++) {
+                const png = path.join(temporary, `page-${page}.png`);
+                ghostscript([`-dFirstPage=${page}`, `-dLastPage=${page}`, '-sPAPERSIZE=a4', '-dFIXEDMEDIA', '-dPDFFitPage', '-r160', '-sDEVICE=pnggray', `-sOutputFile=${png}`, document.path]);
+                const recognition = await worker.recognize(png);
+                recognized.push(recognition.data.text);
+            }
+            text = recognized.join('\n');
         }
-        return { text: text.slice(0, 12000), ink_ratio };
+        return { text: text.slice(0, 12000), blank_page: null, pages: boxes.length };
     } catch {
-        return { text: '', ink_ratio: 0, error: 'invalid-pdf' };
+        return { text: '', blank_page: null, pages: 0, error: 'invalid-pdf' };
     } finally {
-        for (const file of [pgm, png]) {
-            if (fs.existsSync(file)) fs.unlinkSync(file);
-        }
+        for (const file of fs.readdirSync(temporary)) fs.unlinkSync(path.join(temporary, file));
         fs.rmdirSync(temporary);
     }
 }

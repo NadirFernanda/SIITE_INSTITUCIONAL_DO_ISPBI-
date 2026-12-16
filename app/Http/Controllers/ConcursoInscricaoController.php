@@ -52,6 +52,7 @@ class ConcursoInscricaoController extends Controller
                 'field' => "documentos.$indice",
                 'label' => $nome,
                 'path' => $request->file("documentos.$indice")->getRealPath(),
+                'identity' => $classifier->ehIdentidade($nome),
             ];
         }
         if (! $exigidos) {
@@ -59,6 +60,7 @@ class ConcursoInscricaoController extends Controller
                 'field' => 'documento',
                 'label' => 'Documentos de candidatura',
                 'path' => $request->file('documento')->getRealPath(),
+                'identity' => false,
             ];
         }
 
@@ -67,8 +69,16 @@ class ConcursoInscricaoController extends Controller
         foreach ($documentos as $indice => $documento) {
             $resultado = $resultados[$indice];
             $erro = isset($resultado['error'])
-                ? "O PDF de {$documento['label']} não pôde ser lido. Envie um PDF válido."
-                : $classifier->erro($documento['label'], (string) ($resultado['text'] ?? ''), (float) ($resultado['ink_ratio'] ?? 0));
+                ? ($resultado['error'] === 'too-many-pages'
+                    ? "O PDF de {$documento['label']} tem mais de 100 páginas. Envie um ficheiro mais curto."
+                    : "O PDF de {$documento['label']} não pôde ser lido. Envie um PDF válido.")
+                : $classifier->erro(
+                    $documento['label'],
+                    (string) ($resultado['text'] ?? ''),
+                    isset($resultado['blank_page']) ? (int) $resultado['blank_page'] : null,
+                    $data['bi'],
+                    $data['nome'],
+                );
             if ($erro !== null) {
                 $erros[$documento['field']] = $erro;
             }

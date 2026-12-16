@@ -6,10 +6,10 @@ use Illuminate\Support\Str;
 
 class ConcursoDocumentoClassifier
 {
-    public function erro(string $nome, string $texto, float $inkRatio): ?string
+    public function erro(string $nome, string $texto, ?int $paginaBranca = null, ?string $bi = null, ?string $candidato = null): ?string
     {
-        if ($inkRatio < 0.001) {
-            return "O PDF de {$nome} parece estar em branco. Envie uma cópia legível.";
+        if ($paginaBranca !== null) {
+            return "O PDF de {$nome} tem a página {$paginaBranca} em branco. Remova-a e envie uma cópia completa e legível.";
         }
 
         $texto = $this->normalizar($texto);
@@ -25,7 +25,22 @@ class ConcursoDocumentoClassifier
             return "O ficheiro enviado para {$nome} não parece corresponder ao documento pedido. Anexe o PDF correto neste campo.";
         }
 
+        if ($tipo === 'identidade') {
+            if ($bi !== null && ! $this->biCorresponde($bi, $texto)) {
+                return 'Não foi possível confirmar no PDF o número do BI indicado na inscrição. Envie uma cópia nítida ou corrija o número preenchido.';
+            }
+
+            if ($candidato !== null && ! $this->nomeCorresponde($candidato, $texto)) {
+                return 'Não foi possível confirmar no BI o nome indicado na inscrição. Envie uma cópia nítida ou corrija o nome preenchido.';
+            }
+        }
+
         return null;
+    }
+
+    public function ehIdentidade(string $nome): bool
+    {
+        return $this->tipo($this->normalizar($nome)) === 'identidade';
     }
 
     private function normalizar(string $valor): string
@@ -89,5 +104,47 @@ class ConcursoDocumentoClassifier
         }
 
         return count(array_filter($palavras, fn ($palavra) => mb_strlen($palavra) >= 5 && ! in_array($palavra, $ignorar, true))) === 0;
+    }
+
+    private function nomeCorresponde(string $nome, string $texto): bool
+    {
+        $palavras = preg_split('/[^a-z0-9]+/', $this->normalizar($nome)) ?: [];
+        $palavras = array_values(array_filter($palavras, fn ($palavra) => mb_strlen($palavra) >= 3));
+        if ($palavras === []) {
+            return false;
+        }
+
+        $palavrasDocumento = preg_split('/[^a-z0-9]+/', $this->normalizar($texto)) ?: [];
+
+        return $this->palavraPresente($palavras[0], $palavrasDocumento)
+            && $this->palavraPresente($palavras[count($palavras) - 1], $palavrasDocumento);
+    }
+
+    private function biCorresponde(string $bi, string $texto): bool
+    {
+        $esperado = preg_replace('/[^A-Z0-9]/', '', mb_strtoupper(Str::ascii($bi)));
+        $lido = preg_replace('/[^A-Z0-9]/', '', mb_strtoupper(Str::ascii($texto)));
+        if (strlen($esperado) < 8) {
+            return false;
+        }
+
+        $equivalencias = [
+            '0' => '[0OQ]', '1' => '[1IL]', '2' => '[2Z]', '5' => '[5S]', '6' => '[6G]', '8' => '[8B]',
+            'O' => '[O0Q]', 'I' => '[I1L]', 'L' => '[L1I]', 'Z' => '[Z2]', 'S' => '[S5]', 'G' => '[G6]', 'B' => '[B8]',
+        ];
+        $partes = array_map(fn ($caractere) => $equivalencias[$caractere] ?? $caractere, str_split($esperado));
+
+        return preg_match('/'.implode('', $partes).'/', $lido) === 1;
+    }
+
+    private function palavraPresente(string $esperada, array $palavrasDocumento): bool
+    {
+        foreach ($palavrasDocumento as $lida) {
+            if ($lida === $esperada || (strlen($esperada) >= 5 && abs(strlen($esperada) - strlen($lida)) <= 1 && levenshtein($esperada, $lida) <= 1)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -9,8 +9,8 @@ use Symfony\Component\Process\Process;
 class ConcursoDocumentoInspector
 {
     /**
-     * @param  array<int, array{field: string, label: string, path: string}>  $documentos
-     * @return array<int, array{text: string, ink_ratio: float, error?: string}>
+     * @param  array<int, array{field: string, label: string, path: string, identity: bool}>  $documentos
+     * @return array<int, array{text: string, blank_page: int|null, pages: int, error?: string}>
      */
     public function inspect(array $documentos): array
     {

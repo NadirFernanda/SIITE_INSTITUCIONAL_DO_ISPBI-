@@ -97,7 +97,7 @@ test('concurso com lista documental recebe PDFs separados e protege cada ficheir
         UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
     ];
     simularInspecaoDocumentos([
-        ['text' => 'República de Angola Bilhete de Identidade de Ana Silva', 'ink_ratio' => 0.04],
+        ['text' => 'República de Angola Bilhete de Identidade 123456789LA001 de Ana Silva', 'blank_page' => null],
         ['text' => 'Certificado de habilitações de conclusão do curso', 'ink_ratio' => 0.03],
         ['text' => 'Curriculum Vitae com experiência profissional', 'ink_ratio' => 0.02],
     ]);
@@ -129,7 +129,7 @@ test('PDF em branco e documento colocado no campo errado são recusados antes de
         ],
     ];
     simularInspecaoDocumentos([
-        ['text' => '', 'ink_ratio' => 0],
+        ['text' => '', 'blank_page' => 2],
         ['text' => 'República de Angola Bilhete de Identidade de Ana Silva', 'ink_ratio' => 0.04],
     ]);
 

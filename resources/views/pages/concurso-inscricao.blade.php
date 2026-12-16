@@ -61,13 +61,13 @@
                                 <div>
                                     <label for="documento-{{ $indice }}" class="block text-sm font-semibold text-gray-700 mb-1">{{ $nome }} *</label>
                                     <input id="documento-{{ $indice }}" name="documentos[{{ $indice }}]" type="file" accept=".pdf,application/pdf" required class="block w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-700">
-                                    <p class="text-xs text-gray-500 mt-1">PDF legível, máximo 10 MB. Anexe apenas {{ $nome }}; o conteúdo será verificado antes de enviar a inscrição.</p>
+                                    <p class="text-xs text-gray-500 mt-1">PDF legível, máximo 10 MB e 100 páginas. Anexe apenas {{ $nome }}; o conteúdo será verificado antes de enviar a inscrição.</p>
                                 </div>
                             @endforeach
                         </fieldset>
                     @else
                         <div>
-                            <label for="documento" class="block text-sm font-semibold text-gray-700 mb-1">Documentos de candidatura em PDF * <span class="font-normal text-gray-500">(máximo 10 MB)</span></label>
+                            <label for="documento" class="block text-sm font-semibold text-gray-700 mb-1">Documentos de candidatura em PDF * <span class="font-normal text-gray-500">(máximo 10 MB e 100 páginas)</span></label>
                             <input id="documento" name="documento" type="file" accept=".pdf,application/pdf" required class="block w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-700">
                             <p class="text-xs text-gray-500 mt-1">Junte num único PDF os documentos pedidos no edital.</p>
                         </div>
