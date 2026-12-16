@@ -10,11 +10,15 @@ class ConcursoDocumentoInspector
 {
     /**
      * @param  array<int, array{field: string, label: string, path: string, identity: bool}>  $documentos
-     * @return array<int, array{text: string, blank_page: int|null, pages: int, error?: string}>
+     * @return array<int, array{text: string, blank_page: int|null, pages: int, ocr_used: bool, confidence: float, error?: string}>
      */
     public function inspect(array $documentos): array
     {
-        $process = new Process(['node', base_path('scripts/inspect_concurso_documents.cjs')]);
+        $script = base_path('scripts/inspect_concurso_documents.cjs');
+        $command = PHP_OS_FAMILY === 'Linux'
+            ? ['unshare', '--user', '--map-root-user', '--net', '--', 'node', $script]
+            : ['node', $script];
+        $process = new Process($command);
         $process->setInput(json_encode($documentos, JSON_THROW_ON_ERROR));
         $process->setTimeout(120);
 

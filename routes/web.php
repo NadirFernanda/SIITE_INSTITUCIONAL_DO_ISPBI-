@@ -233,6 +233,7 @@ Route::prefix('departamento-investigacao-cientifica')->name('investigacao.')->gr
             return view('investigacao-cientifica.dashboard', [
                 'concursos' => \App\Models\Concurso::count(),
                 'inscricoes' => \App\Models\ConcursoInscricao::count(),
+                'revisaoDocumental' => \App\Models\ConcursoInscricao::where('estado', 'revisao_documental')->count(),
                 'projectos' => \App\Models\Project::count(),
                 'artigosPendentes' => \App\Models\RevistaSubmission::where('status', 'pending')->count(),
             ]);
@@ -252,6 +253,7 @@ Route::prefix('departamento-investigacao-cientifica')->name('investigacao.')->gr
         Route::get('concursos/{concurso}/inscricoes', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'index'])->name('concursos.inscricoes.index');
         Route::get('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'show'])->name('concursos.inscricoes.show');
         Route::patch('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'update'])->name('concursos.inscricoes.update');
+        Route::post('concursos/{concurso}/inscricoes/{inscricao}/pedir-substituicao', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'pedirSubstituicao'])->name('concursos.inscricoes.pedir-substituicao');
         Route::get('concursos/{concurso}/inscricoes/{inscricao}/documento', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'documento'])->name('concursos.inscricoes.documento');
         Route::get('concursos/{concurso}/inscricoes/{inscricao}/documentos/{indice}', [App\Http\Controllers\InvestigacaoCientifica\ConcursoInscricaoController::class, 'documentos'])->whereNumber('indice')->name('concursos.inscricoes.documentos');
         Route::get('concursos/{concurso}/subscribers', [App\Http\Controllers\InvestigacaoCientifica\ConcursoController::class, 'subscribers'])->name('concursos.subscribers');
@@ -512,6 +514,8 @@ Route::redirect('/concursos', '/trabalhe-conosco', 301);
 
 Route::get('/concursos/{concurso}/inscricao', [App\Http\Controllers\ConcursoInscricaoController::class, 'create'])->name('concursos.inscricao.create');
 Route::post('/concursos/{concurso}/inscricao', [App\Http\Controllers\ConcursoInscricaoController::class, 'store'])->middleware('throttle:5,1')->name('concursos.inscricao.store');
+Route::get('/concursos/inscricoes/{inscricao}/substituir/{token}', [App\Http\Controllers\ConcursoDocumentoSubstituicaoController::class, 'show'])->name('concursos.inscricoes.substituir.show');
+Route::post('/concursos/inscricoes/{inscricao}/substituir/{token}', [App\Http\Controllers\ConcursoDocumentoSubstituicaoController::class, 'store'])->middleware('throttle:5,1')->name('concursos.inscricoes.substituir.store');
 
 Route::get('/trabalhe-conosco', function () {
     $concursos = \App\Models\Concurso::published()->with('attachments')

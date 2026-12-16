@@ -42,4 +42,9 @@ return [
         'enabled'  => env('EVOLUTION_ENABLED', false),
     ],
 
+    'clamav' => [
+        'host' => env('CLAMAV_HOST', '127.0.0.1'),
+        'port' => env('CLAMAV_PORT', 3310),
+    ],
+
 ];

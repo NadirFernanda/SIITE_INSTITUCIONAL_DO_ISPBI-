@@ -6,8 +6,14 @@ use App\Models\Project;
 use App\Models\RevistaSubmission;
 use App\Models\User;
 use App\Support\ConcursoDocumentoInspector;
+use App\Support\ConcursoPdfSecurity;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+});
 
 function concursoAberto(): Concurso
 {
@@ -29,10 +35,58 @@ function utilizadorConcurso(string $role): User
 
 function simularInspecaoDocumentos(array $resultados): void
 {
+    $security = Mockery::mock(ConcursoPdfSecurity::class);
+    $security->shouldReceive('scan')->andReturn(true);
+    app()->instance(ConcursoPdfSecurity::class, $security);
     $inspector = Mockery::mock(ConcursoDocumentoInspector::class);
     $inspector->shouldReceive('inspect')->once()->andReturn($resultados);
     app()->instance(ConcursoDocumentoInspector::class, $inspector);
 }
+
+test('o departamento pede apenas os documentos escolhidos e o candidato substitui sem nova inscrição', function () {
+    Storage::fake('local');
+    Mail::fake();
+    $concurso = concursoAberto();
+    $inscricao = $concurso->inscricoes()->create([
+        'nome' => 'Ana Silva', 'bi' => '123456789LA001', 'email' => 'ana@example.test',
+        'telefone' => '923000000', 'documento_path' => 'concursos/inscricoes/antigo-bi.pdf',
+        'documento_nome' => 'antigo-bi.pdf', 'estado' => 'revisao_documental',
+        'documentos' => [
+            ['nome' => 'Bilhete de Identidade', 'path' => 'concursos/inscricoes/antigo-bi.pdf', 'ficheiro' => 'antigo-bi.pdf'],
+            ['nome' => 'Certificado de habilitações', 'path' => 'concursos/inscricoes/certificado.pdf', 'ficheiro' => 'certificado.pdf'],
+        ],
+    ]);
+    Storage::disk('local')->put('concursos/inscricoes/antigo-bi.pdf', '%PDF-antigo');
+    Storage::disk('local')->put('concursos/inscricoes/certificado.pdf', '%PDF-certificado');
+
+    $this->actingAs(utilizadorConcurso('investigacao_cientifica'))
+        ->post(route('investigacao.concursos.inscricoes.pedir-substituicao', [$concurso, $inscricao]), [
+            'documentos' => ['0'], 'motivo' => 'Envie o BI completo.',
+        ])->assertRedirect();
+    $inscricao->refresh();
+    expect($inscricao->estado)->toBe('aguarda_documentos');
+    expect($inscricao->documentos_para_substituir)->toBe([0]);
+    Mail::assertSent(\App\Mail\ConcursoDocumentosSubstituicao::class, 1);
+    $email = Mail::sent(\App\Mail\ConcursoDocumentosSubstituicao::class)->first();
+    expect($email->render())->toContain('Bilhete de Identidade');
+    $token = basename(parse_url($email->url, PHP_URL_PATH));
+
+    $this->get(route('concursos.inscricoes.substituir.show', [$inscricao, 'token-invalido']))->assertNotFound();
+    $this->get($email->url)->assertOk()->assertSee('Bilhete de Identidade')->assertDontSee('name="documentos[1]"', false);
+    simularInspecaoDocumentos([['text' => 'República de Angola Bilhete de Identidade 123456789LA001 de Ana Silva', 'blank_page' => null]]);
+    $this->post(route('concursos.inscricoes.substituir.store', [$inscricao, $token]), [
+        'documentos' => [0 => UploadedFile::fake()->create('bi-corrigido.pdf', 100, 'application/pdf')],
+    ])->assertRedirect(route('trabalhe-conosco'));
+
+    $inscricao->refresh();
+    expect($inscricao->estado)->toBe('em_analise');
+    expect($inscricao->documentos[1]['path'])->toBe('concursos/inscricoes/certificado.pdf');
+    expect($inscricao->documentos[0]['path'])->not->toBe('concursos/inscricoes/antigo-bi.pdf');
+    Storage::disk('local')->assertMissing('concursos/inscricoes/antigo-bi.pdf');
+    Storage::disk('local')->assertExists($inscricao->documentos[0]['path']);
+    $this->assertDatabaseCount('concurso_inscricoes', 1);
+    $this->get($email->url)->assertNotFound();
+});
 
 test('inscrições públicas são guardadas fora das candidaturas académicas', function () {
     Storage::fake('local');

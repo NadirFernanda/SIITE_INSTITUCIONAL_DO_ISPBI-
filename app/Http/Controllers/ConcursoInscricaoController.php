@@ -4,11 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Concurso;
 use App\Support\ConcursoDocumentoClassifier;
-use App\Support\ConcursoDocumentoInspector;
+use App\Support\ConcursoDocumentosValidator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class ConcursoInscricaoController extends Controller
 {
@@ -19,7 +18,7 @@ class ConcursoInscricaoController extends Controller
         return view('pages.concurso-inscricao', compact('concurso'));
     }
 
-    public function store(Request $request, Concurso $concurso, ConcursoDocumentoInspector $inspector, ConcursoDocumentoClassifier $classifier)
+    public function store(Request $request, Concurso $concurso, ConcursoDocumentosValidator $validator, ConcursoDocumentoClassifier $classifier)
     {
         abort_unless($concurso->inscricoesAbertas(), 404);
 
@@ -64,28 +63,7 @@ class ConcursoInscricaoController extends Controller
             ];
         }
 
-        $resultados = $inspector->inspect($documentos);
-        $erros = [];
-        foreach ($documentos as $indice => $documento) {
-            $resultado = $resultados[$indice];
-            $erro = isset($resultado['error'])
-                ? ($resultado['error'] === 'too-many-pages'
-                    ? "O PDF de {$documento['label']} tem mais de 100 páginas. Envie um ficheiro mais curto."
-                    : "O PDF de {$documento['label']} não pôde ser lido. Envie um PDF válido.")
-                : $classifier->erro(
-                    $documento['label'],
-                    (string) ($resultado['text'] ?? ''),
-                    isset($resultado['blank_page']) ? (int) $resultado['blank_page'] : null,
-                    $data['bi'],
-                    $data['nome'],
-                );
-            if ($erro !== null) {
-                $erros[$documento['field']] = $erro;
-            }
-        }
-        if ($erros) {
-            throw ValidationException::withMessages($erros);
-        }
+        $revisao = $validator->validar($documentos, $data['bi'], $data['nome']);
 
         $guardados = [];
         try {
@@ -120,6 +98,8 @@ class ConcursoInscricaoController extends Controller
                 'documento_path' => $guardados[0]['path'],
                 'documento_nome' => $guardados[0]['ficheiro'],
                 'documentos' => $exigidos ? $guardados : null,
+                'documentos_em_revisao' => $revisao ?: null,
+                'estado' => $revisao ? 'revisao_documental' : 'recebida',
             ]);
         } catch (\Throwable $e) {
             Storage::disk('local')->delete(array_column($guardados, 'path'));
@@ -127,6 +107,8 @@ class ConcursoInscricaoController extends Controller
         }
 
         return redirect()->route('trabalhe-conosco')
-            ->with('status', 'Inscrição recebida com sucesso. Guarde o título do concurso e o seu BI para referência.');
+            ->with('status', $revisao
+                ? 'Inscrição recebida para revisão documental. O departamento analisará os anexos e entrará em contacto se precisar de uma substituição.'
+                : 'Inscrição recebida com sucesso. Guarde o título do concurso e o seu BI para referência.');
     }
 }

@@ -1,0 +1,16 @@
+name: ispbi-security
+
+services:
+  antivirus:
+    image: clamav/clamav:stable
+    container_name: ispbi-clamav
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - signatures:/var/lib/clamav
+    mem_limit: 4g
+    cpus: 2
+
+volumes:
+  signatures:

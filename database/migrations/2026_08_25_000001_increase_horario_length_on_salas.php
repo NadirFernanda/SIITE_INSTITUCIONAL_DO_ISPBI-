@@ -13,11 +13,15 @@ return new class extends Migration
         // varying(20)" e causava erro 500 ao distribuir os candidatos pelas
         // salas. SQL directo em vez de Schema::change() para não depender do
         // pacote doctrine/dbal, que não está instalado neste projecto.
-        DB::statement('ALTER TABLE salas ALTER COLUMN horario TYPE VARCHAR(50)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE salas ALTER COLUMN horario TYPE VARCHAR(50)');
+        }
     }
 
     public function down(): void
     {
-        DB::statement('ALTER TABLE salas ALTER COLUMN horario TYPE VARCHAR(20)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE salas ALTER COLUMN horario TYPE VARCHAR(20)');
+        }
     }
 };
