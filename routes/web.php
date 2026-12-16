@@ -518,7 +518,13 @@ Route::get('/concursos/inscricoes/{inscricao}/substituir/{token}', [App\Http\Con
 Route::post('/concursos/inscricoes/{inscricao}/substituir/{token}', [App\Http\Controllers\ConcursoDocumentoSubstituicaoController::class, 'store'])->middleware('throttle:5,1')->name('concursos.inscricoes.substituir.store');
 
 Route::get('/trabalhe-conosco', function () {
-    $concursos = \App\Models\Concurso::published()->with('attachments')
+    $carreiras = ['docente' => 'Docente', 'investigacao' => 'Investigação Científica'];
+    $carreira = request()->query('carreira');
+    $query = \App\Models\Concurso::published()->with('attachments');
+    if (is_string($carreira) && isset($carreiras[$carreira])) {
+        $query->where('area', $carreiras[$carreira]);
+    }
+    $concursos = $query
         ->orderByDesc('publish_at')
         ->get()
         ->map(function ($c) {

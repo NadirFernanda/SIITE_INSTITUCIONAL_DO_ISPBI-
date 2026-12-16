@@ -4,6 +4,15 @@ namespace App\Support;
 
 class ConcursoDocumentos
 {
+    public static function perfilDaCarreira(string $carreira): string
+    {
+        return match ($carreira) {
+            'Docente' => 'docente',
+            'Investigação Científica' => 'investigacao',
+            default => throw new \InvalidArgumentException('Carreira de concurso inválida.'),
+        };
+    }
+
     public static function sugestoes(string $perfil): array
     {
         $gerais = [
@@ -12,11 +21,15 @@ class ConcursoDocumentos
             'Certificado de habilitações',
         ];
 
-        return $perfil === 'docente' ? [
-            ...$gerais,
-            'Diploma académico',
-            'Curriculum Vitae documentado',
-        ] : $gerais;
+        if ($perfil === 'docente') {
+            return [...$gerais, 'Diploma académico', 'Curriculum Vitae documentado'];
+        }
+
+        if ($perfil === 'investigacao') {
+            return [...$gerais, 'Diploma académico', 'Curriculum Vitae documentado', 'Comprovativo de produção científica'];
+        }
+
+        return $gerais;
     }
 
     public static function normalizar(string $texto): array

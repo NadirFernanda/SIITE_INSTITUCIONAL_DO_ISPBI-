@@ -82,18 +82,6 @@
                                onblur="this.style.borderColor='#d1d5db';this.style.boxShadow='none'">
                     </div>
                 </div>
-                <div>
-                    <label style="display:block;font-size:0.875rem;font-weight:600;color:#374151;margin-bottom:6px;">Área / Categoria</label>
-                    <select name="area"
-                            style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:10px 14px;font-size:0.95rem;color:#1a202c;outline:none;background:#fff;"
-                            onfocus="this.style.borderColor='#1e3a5f'" onblur="this.style.borderColor='#d1d5db'">
-                        <option value="">— Selecionar —</option>
-                        <option value="Docente" {{ old('area')==='Docente'?'selected':'' }}>Docente</option>
-                        <option value="Técnico Administrativo" {{ old('area')==='Técnico Administrativo'?'selected':'' }}>Técnico Administrativo</option>
-                        <option value="Técnico Especializado" {{ old('area')==='Técnico Especializado'?'selected':'' }}>Técnico Especializado</option>
-                        <option value="Investigação Científica" {{ old('area')==='Investigação Científica'?'selected':'' }}>Investigação Científica</option>
-                    </select>
-                </div>
                 @include('investigacao-cientifica.concursos._inscricoes-config')
             </div>
         </div>

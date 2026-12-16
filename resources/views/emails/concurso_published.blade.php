@@ -1,6 +1,9 @@
 <div style="font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color: #111827;">
     <h2>Novo Concurso Publicado</h2>
     <p><strong>{{ $concurso->title }}</strong></p>
+    @if(in_array($concurso->area, ['Docente', 'Investigação Científica'], true))
+        <p>Carreira: {{ $concurso->area }}</p>
+    @endif
     @if($concurso->summary)
         <p>{{ $concurso->summary }}</p>
     @endif

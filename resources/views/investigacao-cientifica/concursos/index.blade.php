@@ -25,6 +25,12 @@
         </div>
     </div>
 
+    <nav aria-label="Filtrar concursos por carreira" style="display:flex;gap:8px;flex-wrap:wrap;margin:-12px 0 24px;">
+        @foreach(['' => 'Todas as carreiras', 'Docente' => 'Docente', 'Investigação Científica' => 'Investigação Científica'] as $valor => $rotulo)
+            <a href="{{ route('investigacao.concursos.index', $valor === '' ? [] : ['carreira' => $valor]) }}" @if(request('carreira', '') === $valor) aria-current="page" @endif style="padding:8px 14px;border-radius:20px;border:1px solid #c7d2e0;text-decoration:none;font-size:0.85rem;font-weight:700;{{ request('carreira', '') === $valor ? 'background:#1e3a5f;color:#fff;' : 'background:#fff;color:#1e3a5f;' }}">{{ $rotulo }}</a>
+        @endforeach
+    </nav>
+
     {{-- Flash --}}
     @if(session('status'))
     <div style="background:#f0fdf4;border:1px solid #86efac;color:#0f1f3d;padding:12px 18px;border-radius:10px;margin-bottom:24px;font-weight:600;display:flex;align-items:center;gap:10px;">

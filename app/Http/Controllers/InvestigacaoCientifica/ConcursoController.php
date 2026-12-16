@@ -16,10 +16,14 @@ use App\Mail\ConcursoPublished;
 
 class ConcursoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         Gate::authorize('viewAny', Concurso::class);
-        $concursos = Concurso::withCount('inscricoes')->orderByDesc('publish_at')->paginate(20);
+        $query = Concurso::withCount('inscricoes')->orderByDesc('publish_at');
+        if (in_array($request->query('carreira'), ['Docente', 'Investigação Científica'], true)) {
+            $query->where('area', $request->query('carreira'));
+        }
+        $concursos = $query->paginate(20)->withQueryString();
         return view('investigacao-cientifica.concursos.index', compact('concursos'));
     }
 
@@ -40,13 +44,14 @@ class ConcursoController extends Controller
             'publish_at' => 'nullable|date',
             'aceita_inscricoes' => 'sometimes|boolean',
             'inscricoes_ate' => 'nullable|date',
-            'perfil_documental' => 'required|in:geral,docente',
+            'area' => 'required|in:Docente,Investigação Científica',
             'documentos_exigidos' => 'nullable|string|max:2000',
             'attachments.*' => 'file|mimes:pdf,doc,docx|max:10240',
         ]);
 
         $data['aceita_inscricoes'] = $request->boolean('aceita_inscricoes');
-        $data['documentos_exigidos'] = $this->documentosExigidos($data, true);
+        $data['perfil_documental'] = ConcursoDocumentos::perfilDaCarreira($data['area']);
+        $data['documentos_exigidos'] = $this->documentosExigidos($data);
 
         $concurso = Concurso::create($data + ['created_by' => auth()->id()]);
 
@@ -109,13 +114,14 @@ class ConcursoController extends Controller
             'publish_at' => 'nullable|date',
             'aceita_inscricoes' => 'sometimes|boolean',
             'inscricoes_ate' => 'nullable|date',
-            'perfil_documental' => 'required|in:geral,docente',
+            'area' => 'required|in:Docente,Investigação Científica',
             'documentos_exigidos' => 'nullable|string|max:2000',
             'attachments.*' => 'file|mimes:pdf,doc,docx|max:10240',
         ]);
 
         $data['aceita_inscricoes'] = $request->boolean('aceita_inscricoes');
-        $data['documentos_exigidos'] = $this->documentosExigidos($data, false);
+        $data['perfil_documental'] = ConcursoDocumentos::perfilDaCarreira($data['area']);
+        $data['documentos_exigidos'] = $this->documentosExigidos($data);
 
         $was = $concurso->status;
         $concurso->update($data);
@@ -150,14 +156,14 @@ class ConcursoController extends Controller
         return redirect()->route('investigacao.concursos.index')->with('status', 'Concurso atualizado.');
     }
 
-    private function documentosExigidos(array $data, bool $novo): ?array
+    private function documentosExigidos(array $data): array
     {
         $texto = trim((string) ($data['documentos_exigidos'] ?? ''));
         $nomes = $texto === ''
-            ? ($novo ? ConcursoDocumentos::sugestoes($data['perfil_documental']) : null)
+            ? ConcursoDocumentos::sugestoes($data['perfil_documental'])
             : ConcursoDocumentos::normalizar($texto);
 
-        if ($nomes !== null && (count($nomes) > 12 || collect($nomes)->contains(fn ($nome) => mb_strlen($nome) > 120))) {
+        if (count($nomes) > 12 || collect($nomes)->contains(fn ($nome) => mb_strlen($nome) > 120)) {
             throw ValidationException::withMessages([
                 'documentos_exigidos' => 'Indique no máximo 12 documentos, com até 120 caracteres por linha.',
             ]);

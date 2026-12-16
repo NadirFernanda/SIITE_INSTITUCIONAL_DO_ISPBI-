@@ -198,16 +198,59 @@ test('o departamento configura os documentos exigidos em cada concurso', functio
         ->post(route('investigacao.concursos.store'), [
             'title' => 'Concurso Docente 2026',
             'status' => 'draft',
-            'perfil_documental' => 'docente',
+            'area' => 'Docente',
             'documentos_exigidos' => "Bilhete de Identidade\nDiploma académico\nCurriculum Vitae documentado",
             'aceita_inscricoes' => '1',
         ])->assertRedirect(route('investigacao.concursos.index'));
 
     $concurso = Concurso::sole();
+    expect($concurso->area)->toBe('Docente');
     expect($concurso->perfil_documental)->toBe('docente');
     expect($concurso->documentos_exigidos)->toBe([
         'Bilhete de Identidade', 'Diploma académico', 'Curriculum Vitae documentado',
     ]);
+});
+
+test('cada concurso exige uma das duas carreiras e sugere os documentos correspondentes', function () {
+    $this->actingAs(utilizadorConcurso('investigacao_cientifica'));
+
+    $this->post(route('investigacao.concursos.store'), [
+        'title' => 'Concurso sem carreira', 'status' => 'draft',
+    ])->assertSessionHasErrors('area');
+    $this->post(route('investigacao.concursos.store'), [
+        'title' => 'Concurso técnico', 'status' => 'draft', 'area' => 'Técnico Administrativo',
+    ])->assertSessionHasErrors('area');
+
+    $this->post(route('investigacao.concursos.store'), [
+        'title' => 'Concurso de Investigação', 'status' => 'draft', 'area' => 'Investigação Científica',
+    ])->assertRedirect(route('investigacao.concursos.index'));
+
+    $concurso = Concurso::sole();
+    expect($concurso->perfil_documental)->toBe('investigacao');
+    expect($concurso->documentos_exigidos)->toContain('Comprovativo de produção científica');
+
+    $this->put(route('investigacao.concursos.update', $concurso), [
+        'title' => 'Concurso Docente', 'status' => 'draft', 'area' => 'Docente',
+    ])->assertRedirect(route('investigacao.concursos.index'));
+    $concurso->refresh();
+    expect($concurso->perfil_documental)->toBe('docente');
+    expect($concurso->documentos_exigidos)->not->toContain('Comprovativo de produção científica');
+});
+
+test('as listas pública e do departamento filtram concursos pela carreira', function () {
+    $docente = concursoAberto();
+    $docente->update(['title' => 'Vaga Docente', 'area' => 'Docente']);
+    $investigacao = concursoAberto();
+    $investigacao->update(['title' => 'Vaga Investigação', 'area' => 'Investigação Científica']);
+
+    $this->get(route('trabalhe-conosco', ['carreira' => 'docente']))
+        ->assertOk()->assertSee('Vaga Docente')->assertDontSee('Vaga Investigação');
+    $this->get(route('trabalhe-conosco', ['carreira' => 'investigacao']))
+        ->assertOk()->assertSee('Vaga Investigação')->assertDontSee('Vaga Docente');
+
+    $this->actingAs(utilizadorConcurso('investigacao_cientifica'))
+        ->get(route('investigacao.concursos.index', ['carreira' => 'Investigação Científica']))
+        ->assertOk()->assertSee('Vaga Investigação')->assertDontSee('Vaga Docente');
 });
 
 test('concursos fechados ou em rascunho não recebem inscrições', function () {

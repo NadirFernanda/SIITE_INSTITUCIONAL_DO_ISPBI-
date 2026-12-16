@@ -23,7 +23,8 @@
         <p class="text-lg text-gray-700 leading-relaxed">
           O Instituto Superior Politécnico do Bié recruta seus colaboradores através de 
           <strong>concursos públicos</strong>, garantindo transparência e igualdade de oportunidades. 
-          Acompanhe esta página para ficar a par dos concursos abertos e dos requisitos necessários.
+          Os concursos são organizados pelas carreiras docente e de investigação científica.
+          Acompanhe esta página para conhecer as vagas abertas e os requisitos de cada edital.
         </p>
       </div>
     </div>
@@ -34,6 +35,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="mb-8 text-center">
         <h3 class="text-3xl font-bold text-[#1e3a5f]">Concursos Públicos</h3>
+        <nav aria-label="Filtrar concursos por carreira" class="mt-5 flex flex-wrap justify-center gap-2">
+          @foreach(['' => 'Todas as carreiras', 'docente' => 'Docente', 'investigacao' => 'Investigação Científica'] as $valor => $rotulo)
+            <a href="{{ route('trabalhe-conosco', $valor === '' ? [] : ['carreira' => $valor]) }}" @if(request('carreira', '') === $valor) aria-current="page" @endif class="rounded-full border px-4 py-2 text-sm font-semibold {{ request('carreira', '') === $valor ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white' : 'border-gray-300 bg-white text-[#1e3a5f]' }}">{{ $rotulo }}</a>
+          @endforeach
+        </nav>
       </div>
 
       @if($concursos->isEmpty())
@@ -52,6 +58,9 @@
         <div class="grid md:grid-cols-2 gap-6">
           @foreach($concursos as $c)
             <div class="bg-white rounded-lg shadow p-6 interactive-card hover:shadow-lg transition">
+              @if(in_array($c->area, ['Docente', 'Investigação Científica'], true))
+                <span class="mb-3 inline-block rounded-full bg-[#eaeff5] px-3 py-1 text-xs font-bold text-[#1e3a5f]">Carreira {{ $c->area === 'Docente' ? 'docente' : 'de investigação científica' }}</span>
+              @endif
               <h4 class="text-xl font-semibold mb-2">{{ $c->title }}</h4>
               @if($c->summary)
                 <p class="text-gray-700 mb-3">{{ $c->summary }}</p>
@@ -143,7 +152,8 @@
 
       <!-- Documentação Necessária -->
       <div class="bg-[#1e3a5f] rounded-lg p-8 text-white interactive-card">
-        <h3 class="text-2xl font-bold mb-6 text-center">Documentação Geralmente Exigida</h3>
+        <h3 class="text-2xl font-bold mb-3 text-center">Documentos que podem ser exigidos</h3>
+        <p class="mb-6 text-center text-blue-100">Os documentos obrigatórios variam conforme a carreira e o edital de cada concurso. Consulte a lista no formulário da vaga.</p>
         <div class="grid md:grid-cols-2 gap-6">
           <ul class="space-y-3">
             <li class="flex items-start">

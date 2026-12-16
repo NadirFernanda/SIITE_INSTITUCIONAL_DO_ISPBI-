@@ -20,6 +20,9 @@
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="bg-[#1e3a5f] px-6 py-5 text-white">
                 <h2 class="text-xl font-bold">{{ $concurso->title }}</h2>
+                @if(in_array($concurso->area, ['Docente', 'Investigação Científica'], true))
+                    <p class="text-sm text-blue-100 mt-1">Carreira {{ $concurso->area === 'Docente' ? 'docente' : 'de investigação científica' }}</p>
+                @endif
                 @if($concurso->inscricoes_ate)
                     <p class="text-sm text-blue-100 mt-1">Inscrições até {{ $concurso->inscricoes_ate->format('d/m/Y') }}</p>
                 @endif
