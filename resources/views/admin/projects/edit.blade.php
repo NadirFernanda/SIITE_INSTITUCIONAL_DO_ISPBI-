@@ -31,7 +31,7 @@
         </div>
 
         <div class="flex gap-3">
-            <button class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+            <button class="px-4 py-2 bg-[#1e3a5f] hover:bg-[#0f1f3d] text-white rounded">Salvar</button>
             <a href="{{ route($routePrefix.'.projects.index') }}" class="px-4 py-2 border rounded">Cancelar</a>
         </div>
     </form>

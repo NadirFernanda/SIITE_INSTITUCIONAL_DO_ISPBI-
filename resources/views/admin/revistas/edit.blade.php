@@ -58,7 +58,7 @@
 
                 <div class="flex justify-end">
                     <a href="{{ route($routePrefix.'.revistas') }}" class="mr-3 px-4 py-2 border rounded">Cancelar</a>
-                    <button class="bg-blue-600 text-white px-4 py-2 rounded">Salvar</button>
+                    <button class="bg-[#1e3a5f] hover:bg-[#0f1f3d] text-white px-4 py-2 rounded">Salvar</button>
                 </div>
             </div>
         </form>

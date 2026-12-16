@@ -10,7 +10,7 @@
 
         <header class="bg-white rounded-lg shadow-md p-6 mb-6">
             <div class="flex items-center gap-4">
-                <div class="w-12 h-12 flex items-center justify-center bg-blue-600 text-white rounded-md shadow">
+                <div class="w-12 h-12 flex items-center justify-center bg-[#1e3a5f] text-white rounded-md shadow">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2v4h6v-4c0-1.105-1.343-2-3-2z" />
                     </svg>
@@ -22,7 +22,7 @@
             </div>
             <div class="mt-4 flex items-center gap-3 justify-end">
                 <a href="{{ route('revista') }}" target="_blank" class="text-sm text-gray-600 hover:underline">Ver site público</a>
-                <a href="{{ route($routePrefix.'.revistas') }}" class="inline-flex items-center gap-2 bg-[#1e3a5f] text-white px-4 py-2 rounded-md shadow-sm hover:bg-[#1e3a5f] text-sm font-medium">
+                <a href="{{ route($routePrefix.'.revistas') }}" class="inline-flex items-center gap-2 bg-[#1e3a5f] text-white px-4 py-2 rounded-md shadow-sm hover:bg-[#0f1f3d] text-sm font-medium">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5z" /></svg>
                     <span>Atualizar</span>
                 </a>
@@ -49,8 +49,8 @@
                         <option value="Ciências Sociais e Humanas" {{ request('category')=='Ciências Sociais e Humanas' ? 'selected' : '' }}>Ciências Sociais e Humanas</option>
                     </select>
                     <div class="flex gap-2">
-                        <button class="px-4 py-2 bg-blue-600 text-white rounded">Filtrar</button>
-                        <a href="{{ route($routePrefix.'.revistas') }}" class="px-4 py-2 bg-blue-600 text-white rounded text-sm">Limpar</a>
+                        <button class="px-4 py-2 bg-[#1e3a5f] hover:bg-[#0f1f3d] text-white rounded">Filtrar</button>
+                        <a href="{{ route($routePrefix.'.revistas') }}" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded text-sm">Limpar</a>
                     </div>
                 </form>
             </div>
@@ -85,7 +85,7 @@
                                     </td>
                                     <td class="px-4 py-4 text-sm text-gray-500">{{ $s->created_at->format('Y-m-d') }}</td>
                                     <td class="px-4 py-4 text-sm text-right flex gap-2 justify-end">
-                                        <a href="{{ route($routePrefix.'.revistas.edit', $s->id) }}" class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium bg-[#1e3a5f] text-white rounded-md hover:bg-[#1e3a5f] transition">Editar</a>
+                                        <a href="{{ route($routePrefix.'.revistas.edit', $s->id) }}" class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium bg-[#1e3a5f] text-white rounded-md hover:bg-[#0f1f3d] transition">Editar</a>
                                         @if($s->status !== 'published')
                                             <form action="{{ route($routePrefix.'.revistas.publish', $s->id) }}" method="POST" style="display:inline">
                                                 @csrf
@@ -100,7 +100,7 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="7" class="px-4 py-4 text-sm text-gray-700 border-t">{{ $s->description }} @if($s->link && preg_match('/^https?:\/\//i', $s->link)) — <a href="{{ $s->link }}" target="_blank" class="text-indigo-600 hover:underline">Link</a>@endif</td>
+                                    <td colspan="7" class="px-4 py-4 text-sm text-gray-700 border-t">{{ $s->description }} @if($s->link && preg_match('/^https?:\/\//i', $s->link)) — <a href="{{ $s->link }}" target="_blank" class="text-[#1e3a5f] hover:underline">Link</a>@endif</td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -4,7 +4,7 @@
 <div class="max-w-6xl mx-auto px-4 py-8">
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-bold">Projectos</h1>
-        <a href="{{ route($routePrefix.'.projects.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded">Novo Projecto</a>
+        <a href="{{ route($routePrefix.'.projects.create') }}" class="px-4 py-2 bg-[#1e3a5f] hover:bg-[#0f1f3d] text-white rounded">Novo Projecto</a>
     </div>
 
     @if(session('success'))
@@ -28,7 +28,7 @@
                         <td>{{ $p->status }}</td>
                         <td>{{ optional($p->start_date)->format('Y-m-d') }}</td>
                         <td class="text-right">
-                            <a href="{{ route($routePrefix.'.projects.edit', $p) }}" class="mr-2 text-blue-600">Editar</a>
+                            <a href="{{ route($routePrefix.'.projects.edit', $p) }}" class="mr-2 text-[#1e3a5f] hover:underline">Editar</a>
                             <form action="{{ route($routePrefix.'.projects.destroy', $p) }}" method="POST" class="inline-block" onsubmit="return confirm('Eliminar?')">
                                 @csrf
                                 @method('DELETE')
