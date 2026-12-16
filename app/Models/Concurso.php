@@ -12,9 +12,27 @@ class Concurso extends Model
 
     protected $fillable = [
         'title', 'summary', 'body', 'status', 'publish_at', 'created_by', 'area',
+        'aceita_inscricoes', 'inscricoes_ate',
     ];
 
-    protected $casts = ['publish_at' => 'datetime'];
+    protected $casts = [
+        'publish_at' => 'datetime',
+        'aceita_inscricoes' => 'boolean',
+        'inscricoes_ate' => 'date',
+    ];
+
+    public function inscricoes()
+    {
+        return $this->hasMany(ConcursoInscricao::class);
+    }
+
+    public function inscricoesAbertas(): bool
+    {
+        return $this->aceita_inscricoes
+            && $this->status === 'published'
+            && (! $this->publish_at || $this->publish_at->isPast())
+            && (! $this->inscricoes_ate || $this->inscricoes_ate->isToday() || $this->inscricoes_ate->isFuture());
+    }
 
     public function attachments()
     {

@@ -94,6 +94,7 @@
                         <option value="Investigação Científica" {{ old('area')==='Investigação Científica'?'selected':'' }}>Investigação Científica</option>
                     </select>
                 </div>
+                @include('admin.concursos._inscricoes-config')
             </div>
         </div>
 

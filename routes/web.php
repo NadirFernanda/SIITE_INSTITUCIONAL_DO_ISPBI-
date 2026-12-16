@@ -220,6 +220,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin', 'throttle:1
     Route::get('concursos/alerts', [App\Http\Controllers\Admin\ConcursoController::class, 'alerts'])->name('concursos.alerts');
     Route::get('concursos/alerts/export', [App\Http\Controllers\Admin\ConcursoController::class, 'alertsExport'])->name('concursos.alerts.export');
 
+    Route::get('concursos/{concurso}/inscricoes', [App\Http\Controllers\Admin\ConcursoInscricaoController::class, 'index'])->name('concursos.inscricoes.index');
+    Route::get('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\Admin\ConcursoInscricaoController::class, 'show'])->name('concursos.inscricoes.show');
+    Route::patch('concursos/{concurso}/inscricoes/{inscricao}', [App\Http\Controllers\Admin\ConcursoInscricaoController::class, 'update'])->name('concursos.inscricoes.update');
+    Route::get('concursos/{concurso}/inscricoes/{inscricao}/documento', [App\Http\Controllers\Admin\ConcursoInscricaoController::class, 'documento'])->name('concursos.inscricoes.documento');
+
     // Per-concurso subscribers (filtered by concurso.area) and export
     Route::get('concursos/{concurso}/subscribers', [App\Http\Controllers\Admin\ConcursoController::class, 'subscribers'])->name('concursos.subscribers');
     Route::get('concursos/{concurso}/subscribers/export', [App\Http\Controllers\Admin\ConcursoController::class, 'subscribersExport'])->name('concursos.subscribers.export');
@@ -478,8 +483,11 @@ Route::view('/valores', 'pages.valores')->name('valores');
 Route::view('/visao', 'pages.visao')->name('visao');
 Route::redirect('/concursos', '/trabalhe-conosco', 301);
 
+Route::get('/concursos/{concurso}/inscricao', [App\Http\Controllers\ConcursoInscricaoController::class, 'create'])->name('concursos.inscricao.create');
+Route::post('/concursos/{concurso}/inscricao', [App\Http\Controllers\ConcursoInscricaoController::class, 'store'])->middleware('throttle:5,1')->name('concursos.inscricao.store');
+
 Route::get('/trabalhe-conosco', function () {
-    $concursos = \App\Models\Concurso::where('status', 'published')
+    $concursos = \App\Models\Concurso::published()->with('attachments')
         ->orderByDesc('publish_at')
         ->get()
         ->map(function ($c) {

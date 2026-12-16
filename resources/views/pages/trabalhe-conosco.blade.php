@@ -12,6 +12,10 @@
 ])
 
   <!-- Introdução -->
+  @if(session('status'))
+    <div role="status" class="mt-6 rounded-lg border border-green-200 bg-green-50 p-5 text-green-900 font-semibold">{{ session('status') }}</div>
+  @endif
+
   <section class="py-10 bg-white scroll-reveal">
     <div class="">
       <div class="max-w-3xl mx-auto text-center mb-12">
@@ -29,7 +33,7 @@
   <section class="py-12 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="mb-8 text-center">
-        <h3 class="text-3xl font-bold text-[#2563eb]">Concursos Abertos</h3>
+        <h3 class="text-3xl font-bold text-[#2563eb]">Concursos Públicos</h3>
       </div>
 
       @if($concursos->isEmpty())
@@ -70,6 +74,14 @@
                     <a href="{{ $href }}" class="inline-block text-sm text-[#2563eb] hover:underline" target="_blank" rel="noopener noreferrer">{{ $att->original_name }}</a>
                   @endforeach
                 </div>
+              @endif
+              @if($c->inscricoesAbertas())
+                <a href="{{ route('concursos.inscricao.create', $c) }}" class="inline-flex mt-4 px-5 py-2.5 rounded-lg bg-[#1e3a5f] text-white font-semibold hover:bg-[#0f1f3d]">Inscrever-me neste concurso</a>
+                @if($c->inscricoes_ate)
+                  <p class="text-sm text-gray-500 mt-2">Inscrições até {{ $c->inscricoes_ate->format('d/m/Y') }}</p>
+                @endif
+              @elseif($c->aceita_inscricoes && $c->inscricoes_ate && $c->inscricoes_ate->isPast())
+                <p class="text-sm font-semibold text-gray-500 mt-3">Inscrições encerradas</p>
               @endif
             </div>
           @endforeach

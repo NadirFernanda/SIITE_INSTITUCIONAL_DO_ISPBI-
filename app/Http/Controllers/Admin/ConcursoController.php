@@ -17,7 +17,7 @@ class ConcursoController extends Controller
     public function index()
     {
         Gate::authorize('viewAny', Concurso::class);
-        $concursos = Concurso::orderByDesc('publish_at')->paginate(20);
+        $concursos = Concurso::with('attachments')->withCount('inscricoes')->orderByDesc('publish_at')->paginate(20);
         return view('admin.concursos.index', compact('concursos'));
     }
 
@@ -36,8 +36,12 @@ class ConcursoController extends Controller
             'body' => 'nullable|string',
             'status' => 'required|in:draft,published',
             'publish_at' => 'nullable|date',
+            'aceita_inscricoes' => 'sometimes|boolean',
+            'inscricoes_ate' => 'nullable|date',
             'attachments.*' => 'file|mimes:pdf,doc,docx|max:10240',
         ]);
+
+        $data['aceita_inscricoes'] = $request->boolean('aceita_inscricoes');
 
         $concurso = Concurso::create($data + ['created_by' => auth()->id()]);
 
@@ -98,8 +102,12 @@ class ConcursoController extends Controller
             'body' => 'nullable|string',
             'status' => 'required|in:draft,published',
             'publish_at' => 'nullable|date',
+            'aceita_inscricoes' => 'sometimes|boolean',
+            'inscricoes_ate' => 'nullable|date',
             'attachments.*' => 'file|mimes:pdf,doc,docx|max:10240',
         ]);
+
+        $data['aceita_inscricoes'] = $request->boolean('aceita_inscricoes');
 
         $was = $concurso->status;
         $concurso->update($data);
@@ -200,6 +208,10 @@ class ConcursoController extends Controller
     public function destroy(Concurso $concurso)
     {
         Gate::authorize('delete', $concurso);
+
+        if ($concurso->inscricoes()->exists()) {
+            return back()->with('status', 'Este concurso contém inscrições e não pode ser removido. Pode desativar novas inscrições ou colocá-lo em rascunho.');
+        }
         // delete attached files
         foreach ($concurso->attachments as $att) {
             try {
