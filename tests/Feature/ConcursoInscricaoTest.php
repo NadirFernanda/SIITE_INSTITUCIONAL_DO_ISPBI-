@@ -5,6 +5,7 @@ use App\Models\ConcursoInscricao;
 use App\Models\Project;
 use App\Models\RevistaSubmission;
 use App\Models\User;
+use App\Support\ConcursoDocumentoInspector;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -26,9 +27,17 @@ function utilizadorConcurso(string $role): User
     return $user;
 }
 
+function simularInspecaoDocumentos(array $resultados): void
+{
+    $inspector = Mockery::mock(ConcursoDocumentoInspector::class);
+    $inspector->shouldReceive('inspect')->once()->andReturn($resultados);
+    app()->instance(ConcursoDocumentoInspector::class, $inspector);
+}
+
 test('inscrições públicas são guardadas fora das candidaturas académicas', function () {
     Storage::fake('local');
     $concurso = concursoAberto();
+    simularInspecaoDocumentos([['text' => 'Documentos de candidatura completos e legíveis.', 'ink_ratio' => 0.02]]);
 
     $this->get(route('concursos.inscricao.create', $concurso))
         ->assertOk()->assertSee('Concurso Docente');
@@ -87,6 +96,11 @@ test('concurso com lista documental recebe PDFs separados e protege cada ficheir
         UploadedFile::fake()->create('habilitacoes.pdf', 100, 'application/pdf'),
         UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
     ];
+    simularInspecaoDocumentos([
+        ['text' => 'República de Angola Bilhete de Identidade de Ana Silva', 'ink_ratio' => 0.04],
+        ['text' => 'Certificado de habilitações de conclusão do curso', 'ink_ratio' => 0.03],
+        ['text' => 'Curriculum Vitae com experiência profissional', 'ink_ratio' => 0.02],
+    ]);
     $this->post(route('concursos.inscricao.store', $concurso), $dados)
         ->assertRedirect(route('trabalhe-conosco'));
 
@@ -100,6 +114,29 @@ test('concurso com lista documental recebe PDFs separados e protege cada ficheir
     $this->get($download)->assertRedirect(route('investigacao.login'));
     $this->actingAs(utilizadorConcurso('investigacao_cientifica'))->get($download)->assertOk();
     $this->get(route('investigacao.concursos.inscricoes.documentos', [$concurso, $inscricao, 3]))->assertNotFound();
+});
+
+test('PDF em branco e documento colocado no campo errado são recusados antes de guardar a inscrição', function () {
+    Storage::fake('local');
+    $concurso = concursoAberto();
+    $concurso->update(['documentos_exigidos' => ['Bilhete de Identidade', 'Certificado de habilitações']]);
+    $dados = [
+        'nome' => 'Ana Silva', 'bi' => '123456789LA001', 'email' => 'ana@example.test',
+        'telefone' => '923000000', 'consentimento' => '1',
+        'documentos' => [
+            UploadedFile::fake()->create('bi.pdf', 100, 'application/pdf'),
+            UploadedFile::fake()->create('certificado.pdf', 100, 'application/pdf'),
+        ],
+    ];
+    simularInspecaoDocumentos([
+        ['text' => '', 'ink_ratio' => 0],
+        ['text' => 'República de Angola Bilhete de Identidade de Ana Silva', 'ink_ratio' => 0.04],
+    ]);
+
+    $this->post(route('concursos.inscricao.store', $concurso), $dados)
+        ->assertSessionHasErrors(['documentos.0', 'documentos.1']);
+    $this->assertDatabaseCount('concurso_inscricoes', 0);
+    expect(Storage::disk('local')->allFiles('concursos/inscricoes'))->toBe([]);
 });
 
 test('o departamento configura os documentos exigidos em cada concurso', function () {

@@ -61,7 +61,7 @@
                                 <div>
                                     <label for="documento-{{ $indice }}" class="block text-sm font-semibold text-gray-700 mb-1">{{ $nome }} *</label>
                                     <input id="documento-{{ $indice }}" name="documentos[{{ $indice }}]" type="file" accept=".pdf,application/pdf" required class="block w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-700">
-                                    <p class="text-xs text-gray-500 mt-1">PDF, máximo 10 MB.</p>
+                                    <p class="text-xs text-gray-500 mt-1">PDF legível, máximo 10 MB. Anexe apenas {{ $nome }}; o conteúdo será verificado antes de enviar a inscrição.</p>
                                 </div>
                             @endforeach
                         </fieldset>

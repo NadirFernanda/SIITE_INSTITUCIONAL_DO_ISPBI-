@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Concurso;
+use App\Support\ConcursoDocumentoClassifier;
+use App\Support\ConcursoDocumentoInspector;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ConcursoInscricaoController extends Controller
 {
@@ -16,7 +19,7 @@ class ConcursoInscricaoController extends Controller
         return view('pages.concurso-inscricao', compact('concurso'));
     }
 
-    public function store(Request $request, Concurso $concurso)
+    public function store(Request $request, Concurso $concurso, ConcursoDocumentoInspector $inspector, ConcursoDocumentoClassifier $classifier)
     {
         abort_unless($concurso->inscricoesAbertas(), 404);
 
@@ -42,6 +45,37 @@ class ConcursoInscricaoController extends Controller
             'documento.mimes' => 'O documento deve estar em formato PDF.',
             'documentos.*.mimes' => 'Todos os documentos devem estar em formato PDF.',
         ]);
+
+        $documentos = [];
+        foreach ($exigidos as $indice => $nome) {
+            $documentos[] = [
+                'field' => "documentos.$indice",
+                'label' => $nome,
+                'path' => $request->file("documentos.$indice")->getRealPath(),
+            ];
+        }
+        if (! $exigidos) {
+            $documentos[] = [
+                'field' => 'documento',
+                'label' => 'Documentos de candidatura',
+                'path' => $request->file('documento')->getRealPath(),
+            ];
+        }
+
+        $resultados = $inspector->inspect($documentos);
+        $erros = [];
+        foreach ($documentos as $indice => $documento) {
+            $resultado = $resultados[$indice];
+            $erro = isset($resultado['error'])
+                ? "O PDF de {$documento['label']} não pôde ser lido. Envie um PDF válido."
+                : $classifier->erro($documento['label'], (string) ($resultado['text'] ?? ''), (float) ($resultado['ink_ratio'] ?? 0));
+            if ($erro !== null) {
+                $erros[$documento['field']] = $erro;
+            }
+        }
+        if ($erros) {
+            throw ValidationException::withMessages($erros);
+        }
 
         $guardados = [];
         try {
