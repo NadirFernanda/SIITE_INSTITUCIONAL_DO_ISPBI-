@@ -21,7 +21,7 @@ class Candidatura extends Model
         'telefone', 'telefone2', 'email', 'autorizacao_assinatura', 'autorizacao_assinatura_em',
         'habilitacoes', 'escola_origem', 'perfil', 'local_inscricao', 'pagamento_confirmado', 'pagamento_confirmado_em', 'pagamento_confirmado_por', 'ano_conclusao',
         'estado_financeiro', 'trabalhador', 'instituicao_laboral',
-        'curso', 'periodo', 'observacoes',
+        'admission_cycle_id', 'curso', 'periodo', 'observacoes',
         'status', 'notas_admin',
         'sala_id', 'numero_lugar', 'codigo_exame',
         'assinado_por', 'assinado_em', 'assinatura_codigo',
@@ -47,6 +47,12 @@ class Candidatura extends Model
         'nota_exame'       => 'float',
         'nota_lancada_em'  => 'datetime',
         'resultado_calculado_em' => 'datetime',
+        'resultado_publicado_em' => 'datetime',
+        'nota_final' => 'float',
+        'matricula_pagamento_confirmado_em' => 'datetime',
+        'matricula_aprovada_em' => 'datetime',
+        'matricula_rejeitada_em' => 'datetime',
+        'matricula_multiplo_sincronizado_em' => 'datetime',
         'assinado_em'      => 'datetime',
         'folha_impressa_em'       => 'datetime',
         'comprovativo_gerado_em'  => 'datetime',
@@ -440,6 +446,11 @@ class Candidatura extends Model
     public function confirmadoPor()
     {
         return $this->belongsTo(\App\Models\User::class, 'pagamento_confirmado_por');
+    }
+
+    public function admissionCycle()
+    {
+        return $this->belongsTo(AdmissionCycle::class);
     }
 
     public function sala()

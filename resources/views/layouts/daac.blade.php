@@ -67,6 +67,10 @@
                     <span class="badge">{{ $pendentes }}</span>
                 @endif
             </a>
+            <a href="{{ route('daac.matriculas-iniciais.index') }}"
+               class="{{ request()->routeIs('daac.matriculas-iniciais.*') ? 'active' : '' }}">
+                Primeiras matrículas
+            </a>
             <a href="{{ route('daac.relatorios') }}"
                class="{{ request()->routeIs('daac.relatorios*') ? 'active' : '' }}">
                 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v5m-5 5l2 2 4-4"/></svg>

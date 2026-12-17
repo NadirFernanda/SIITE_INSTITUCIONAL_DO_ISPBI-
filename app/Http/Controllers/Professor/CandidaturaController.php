@@ -82,6 +82,8 @@ class CandidaturaController extends Controller
 
     public function updateNotasDisciplinas(Request $request, Candidatura $candidatura)
     {
+        abort_if($candidatura->resultado_publicado_em, 409, 'O resultado final desta candidatura já foi publicado.');
+
         // Cada disciplina tem uma pontuação máxima proporcional ao seu peso dentro dos
         // 20 valores (ex.: peso 60% = até 12 pontos) — a nota final é a SOMA das notas
         // de cada disciplina, não uma média. Por isso o limite máximo de cada campo
@@ -180,6 +182,8 @@ class CandidaturaController extends Controller
 
     public function updateNota(Request $request, Candidatura $candidatura)
     {
+        abort_if($candidatura->resultado_publicado_em, 409, 'O resultado final desta candidatura já foi publicado.');
+
         // If this candidatura's sala has disciplines defined, disallow single overall nota
         $hasSalaDisciplines = false;
         try {

@@ -51,6 +51,9 @@
                     <span class="badge">{{ $semPagamento }}</span>
                 @endif
             </a>
+            <a href="{{ route('secretaria.admitidos.index') }}" class="{{ request()->routeIs('secretaria.admitidos.*') ? 'active' : '' }}">
+                Candidatos admitidos
+            </a>
         </div>
         <div style="margin:16px 12px;">
             <div style="font-size:0.75rem;color:#a8c4e0;margin-bottom:8px;padding:0 14px;">

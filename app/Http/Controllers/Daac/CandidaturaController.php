@@ -155,6 +155,14 @@ class CandidaturaController extends Controller
 
     public function assinar(Request $request, Candidatura $candidatura)
     {
+        if (! $candidatura->pagamento_confirmado) {
+            return back()->with('error', 'A Secretaria deve confirmar o pagamento antes da aprovação da candidatura pelo DAAC.');
+        }
+
+        if ($candidatura->status === 'rejeitada') {
+            return back()->with('error', 'Uma candidatura rejeitada não pode ser assinada. É necessário reabrir o processo antes de uma nova decisão.');
+        }
+
         if ($candidatura->isAssinada()) {
             return back()->with('error', 'Esta candidatura já foi assinada.');
         }
@@ -213,8 +221,16 @@ class CandidaturaController extends Controller
 
     public function rejeitar(Request $request, Candidatura $candidatura)
     {
+        if (! $candidatura->pagamento_confirmado) {
+            return back()->with('error', 'A Secretaria deve confirmar o pagamento antes da decisão do DAAC.');
+        }
+
         if ($candidatura->isAssinada()) {
             return back()->with('error', 'Não é possível rejeitar uma candidatura já assinada.');
+        }
+
+        if ($candidatura->status === 'rejeitada') {
+            return back()->with('error', 'Esta candidatura já foi rejeitada.');
         }
 
         $request->validate([

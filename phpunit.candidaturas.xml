@@ -6,6 +6,8 @@
     <testsuites>
         <testsuite name="Candidaturas isoladas">
             <file>tests/Unit/CandidaturaToggleTest.php</file>
+            <file>tests/Feature/ResultadosFinaisTest.php</file>
+            <file>tests/Feature/AdmissionCycleMigrationTest.php</file>
         </testsuite>
     </testsuites>
     <php>

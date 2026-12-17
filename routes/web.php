@@ -327,8 +327,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin', 'throttle:1
 
     // Resultados de admissão (nota de corte por curso/período, com reserva de vagas por categoria especial)
     Route::get('resultados', [App\Http\Controllers\Admin\ResultadosController::class, 'index'])->name('resultados.index');
+    Route::post('resultados/edicoes', [App\Http\Controllers\Admin\AdmissionCycleController::class, 'store'])->name('resultados.edicoes.store');
+    Route::post('resultados/edicoes/{cycle}/identificar', [App\Http\Controllers\Admin\AdmissionCycleController::class, 'identifyLegacy'])->name('resultados.edicoes.identify');
+    Route::post('resultados/edicoes/{cycle}/activar', [App\Http\Controllers\Admin\AdmissionCycleController::class, 'activate'])->name('resultados.edicoes.activate');
     Route::post('resultados/vagas', [App\Http\Controllers\Admin\ResultadosController::class, 'actualizarVagas'])->name('resultados.vagas');
     Route::post('resultados/calcular', [App\Http\Controllers\Admin\ResultadosController::class, 'calcular'])->name('resultados.calcular');
+    Route::post('resultados/publicar', [App\Http\Controllers\Admin\ResultadosController::class, 'publicar'])->name('resultados.publicar');
     Route::get('resultados/detalhe', [App\Http\Controllers\Admin\ResultadosController::class, 'show'])->name('resultados.show');
 
     // Alumni documentos (portal)
@@ -347,6 +351,10 @@ Route::prefix('secretaria')->name('secretaria.')->middleware(['auth', 'secretari
         return redirect()->route('secretaria.candidaturas.index');
     })->name('dashboard');
     Route::get('candidaturas', [App\Http\Controllers\Secretaria\CandidaturaController::class, 'index'])->name('candidaturas.index');
+    Route::get('admitidos', [App\Http\Controllers\Secretaria\CandidaturaController::class, 'admitidos'])->name('admitidos.index');
+    Route::get('admitidos/{candidatura}', [App\Http\Controllers\Secretaria\MatriculaInicialController::class, 'show'])->name('admitidos.show');
+    Route::post('admitidos/{candidatura}/confirmar-pagamento', [App\Http\Controllers\Secretaria\MatriculaInicialController::class, 'confirmarPagamento'])->name('admitidos.confirmar-pagamento');
+    Route::post('admitidos/{candidatura}/cancelar-pagamento', [App\Http\Controllers\Secretaria\MatriculaInicialController::class, 'cancelarPagamento'])->name('admitidos.cancelar-pagamento');
     Route::get('candidaturas/{candidatura}', [App\Http\Controllers\Secretaria\CandidaturaController::class, 'show'])->name('candidaturas.show');
     Route::post('candidaturas/{candidatura}/confirmar-pagamento', [App\Http\Controllers\Secretaria\CandidaturaController::class, 'confirmarPagamento'])->name('candidaturas.confirmar-pagamento');
     Route::post('candidaturas/{candidatura}/cancelar-pagamento', [App\Http\Controllers\Secretaria\CandidaturaController::class, 'cancelarPagamento'])->name('candidaturas.cancelar-pagamento');
@@ -354,6 +362,12 @@ Route::prefix('secretaria')->name('secretaria.')->middleware(['auth', 'secretari
 
 // Painel DAAC — assinar candidaturas digitalmente
 Route::prefix('daac')->name('daac.')->middleware(['auth', 'daac', 'throttle:1000,1'])->group(function () {
+    Route::get('matriculas-iniciais', [App\Http\Controllers\Daac\MatriculaInicialController::class, 'index'])->name('matriculas-iniciais.index');
+    Route::get('matriculas-iniciais/{candidatura}', [App\Http\Controllers\Daac\MatriculaInicialController::class, 'show'])->name('matriculas-iniciais.show');
+    Route::post('matriculas-iniciais/{candidatura}/aprovar', [App\Http\Controllers\Daac\MatriculaInicialController::class, 'aprovar'])->name('matriculas-iniciais.aprovar');
+    Route::post('matriculas-iniciais/{candidatura}/rejeitar', [App\Http\Controllers\Daac\MatriculaInicialController::class, 'rejeitar'])->name('matriculas-iniciais.rejeitar');
+    Route::post('matriculas-iniciais/{candidatura}/reabrir', [App\Http\Controllers\Daac\MatriculaInicialController::class, 'reabrir'])->name('matriculas-iniciais.reabrir');
+    Route::post('matriculas-iniciais/{candidatura}/reenviar', [App\Http\Controllers\Daac\MatriculaInicialController::class, 'reenviar'])->name('matriculas-iniciais.reenviar');
     // Candidaturas
     Route::get('candidaturas', [App\Http\Controllers\Daac\CandidaturaController::class, 'index'])->name('candidaturas.index');
     Route::get('candidaturas/{candidatura}/comprovativo', [App\Http\Controllers\Daac\CandidaturaController::class, 'downloadComprovativo'])->name('candidaturas.comprovativo');
@@ -490,6 +504,7 @@ Route::prefix('presidencia')->name('presidencia.')->middleware(['auth', 'preside
     Route::get('resultados', [App\Http\Controllers\Presidencia\ResultadosController::class, 'index'])->name('resultados.index');
     Route::post('resultados/vagas', [App\Http\Controllers\Presidencia\ResultadosController::class, 'actualizarVagas'])->name('resultados.vagas');
     Route::post('resultados/calcular', [App\Http\Controllers\Presidencia\ResultadosController::class, 'calcular'])->name('resultados.calcular');
+    Route::post('resultados/publicar', [App\Http\Controllers\Presidencia\ResultadosController::class, 'publicar'])->name('resultados.publicar');
     Route::get('resultados/detalhe', [App\Http\Controllers\Presidencia\ResultadosController::class, 'show'])->name('resultados.show');
 });
 
@@ -539,7 +554,8 @@ Route::get('/trabalhe-conosco', function () {
     return view('pages.trabalhe-conosco', compact('concursos', 'allCount', 'publishedCount'));
 })->name('trabalhe-conosco');
 Route::view('/sistemas', 'pages.sistemas')->name('sistemas');
-Route::view('/resultados', 'pages.resultados')->name('resultados');
+Route::get('/resultados', [App\Http\Controllers\ResultadosPublicosController::class, 'index'])->name('resultados');
+Route::post('/resultados', [App\Http\Controllers\ResultadosPublicosController::class, 'consultar'])->name('resultados.consultar')->middleware('throttle:30,1');
 Route::view('/presidencia', 'pages.presidencia')->name('presidencia');
 Route::get('/pdi-2026-2031', [App\Http\Controllers\PdiController::class, 'index'])->name('pdi');
 Route::get('/pdi-2026-2031/fotografia', [App\Http\Controllers\PdiController::class, 'photo'])

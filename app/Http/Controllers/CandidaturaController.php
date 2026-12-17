@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\NotificarCandidaturaRecebida;
 use App\Models\Candidatura;
+use App\Models\AdmissionCycle;
 use App\Models\SiteSetting;
 use App\Services\WhatsAppService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -16,6 +17,7 @@ class CandidaturaController extends Controller
     public function store(Request $request)
     {
         abort_unless(SiteSetting::candidaturasAtivas(), 403, 'As candidaturas encontram-se encerradas. Aguarde pela abertura do próximo período de inscrições.');
+        $cycleId = AdmissionCycle::active()->id;
 
         $periodo      = $request->input('periodo');
         $periodoLabel = $periodo === 'pos-laboral' ? 'Pós-Laboral' : 'Regular';
@@ -67,9 +69,10 @@ class CandidaturaController extends Controller
             'instituicao_laboral'    => 'nullable|required_if:trabalhador,sim|string|max:255',
             'curso'                  => [
                 'required', 'string', Rule::in($allowedCursos),
-                Rule::unique('candidaturas')->where(function ($query) use ($request) {
+                Rule::unique('candidaturas')->where(function ($query) use ($request, $cycleId) {
                     return $query->where('bi', $request->input('bi'))
-                                 ->where('periodo', $request->input('periodo'));
+                                 ->where('periodo', $request->input('periodo'))
+                                 ->where('admission_cycle_id', $cycleId);
                 }),
             ],
             'periodo'                => ['required', Rule::in(Candidatura::periodosPermitidos($curso))],
@@ -138,6 +141,7 @@ class CandidaturaController extends Controller
             }
         }
         $data['trabalhador'] = $request->input('trabalhador') === 'sim';
+        $data['admission_cycle_id'] = $cycleId;
         // Email é opcional — gravar null em vez de string vazia quando o candidato não o preencher
         $data['email'] = ($data['email'] ?? '') !== '' ? $data['email'] : null;
         // Já validado como 'accepted' acima — regista também quando foi dada a autorização

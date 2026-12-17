@@ -173,7 +173,7 @@
     {{-- ASSINATURA EXISTENTE --}}
     @if($candidatura->isAssinada())
     <div style="background:#eaeff5;border:2px solid #a8c4e0;border-radius:14px;padding:22px;margin-bottom:14px;">
-        <h2 style="font-size:0.8rem;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #a8c4e0;">✓ Assinatura Digital</h2>
+        <h2 style="font-size:0.8rem;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #a8c4e0;">✓ Candidatura conferida e aprovada pelo DAAC</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
             <div>
                 <div style="font-size:0.7rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;">Assinado por</div>
@@ -190,6 +190,14 @@
         </div>
     </div>
 
+    @elseif($candidatura->status === 'rejeitada')
+    <div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:14px;padding:18px 22px;margin-bottom:14px;">
+        <strong>Candidatura rejeitada.</strong> É necessário reabrir o processo antes de uma nova decisão do DAAC.
+    </div>
+    @elseif(!$candidatura->pagamento_confirmado)
+    <div style="background:#fef3c7;border:1px solid #fbbf24;border-radius:14px;padding:18px 22px;margin-bottom:14px;">
+        Aguarda a confirmação do pagamento pela Secretaria para decisão do DAAC.
+    </div>
     @else
     {{-- FORMULÁRIO DE ASSINATURA --}}
     <div style="background:#fff;border:2px solid #1e3a5f;border-radius:14px;padding:22px;margin-bottom:14px;">
@@ -198,7 +206,7 @@
             A assinar como: <strong>{{ Auth::user()->name }}</strong>
         </p>
         <p style="font-size:0.85rem;color:#475569;margin-bottom:16px;">
-            Confirme que verificou todos os dados e documentos do candidato.
+            Ao assinar, aprova a conferência desta candidatura para prosseguir. A admissão depende dos resultados finais.
         </p>
         <form method="POST" action="{{ route('daac.candidaturas.assinar', $candidatura) }}"
               onsubmit="return confirm('Confirma a assinatura digital desta candidatura em seu nome?')">

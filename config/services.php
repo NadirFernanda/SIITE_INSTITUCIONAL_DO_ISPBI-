@@ -42,6 +42,11 @@ return [
         'enabled'  => env('EVOLUTION_ENABLED', false),
     ],
 
+    'multiplo' => [
+        'matricula_url' => env('MULTIPLO_MATRICULA_URL'),
+        'token' => env('MULTIPLO_API_TOKEN'),
+    ],
+
     'clamav' => [
         'host' => env('CLAMAV_HOST', '127.0.0.1'),
         'port' => env('CLAMAV_PORT', 3310),

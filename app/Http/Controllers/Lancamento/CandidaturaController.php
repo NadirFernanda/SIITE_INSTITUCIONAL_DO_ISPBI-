@@ -16,6 +16,8 @@ class CandidaturaController extends Controller
      */
     public function updateNota(Request $request, Candidatura $candidatura)
     {
+        abort_if($candidatura->resultado_publicado_em, 409, 'O resultado final desta candidatura já foi publicado.');
+
         $request->validate([
             'nota_exame' => 'required|numeric|min:0|max:20',
         ]);

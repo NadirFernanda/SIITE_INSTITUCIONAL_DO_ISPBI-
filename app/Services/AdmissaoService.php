@@ -7,14 +7,15 @@ use App\Models\CursoVaga;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Calcula quem fica admitido a um curso/período com base na nota de exame e
  * no número de vagas configurado (App\Models\CursoVaga).
  *
  * Regras de negócio (definidas pela instituição):
- * - Só entram na selecção candidatos com nota positiva (>= 10); nota abaixo
- *   disso fica sempre não admitido, mesmo havendo vagas por preencher.
+ * - Nota >= 10 significa aprovação na prova. A admissão exige, além disso,
+ *   classificação dentro das vagas da lista aplicável (nota de corte).
  * - Cada categoria especial (Filhos de antigos combatentes, Áreas Steam,
  *   Portadores de deficiência) tem reservados 3% do total de vagas do curso,
  *   e os candidatos dessa categoria concorrem só entre si por essas vagas —
@@ -39,15 +40,26 @@ class AdmissaoService
      * ou corrigida pode alterar toda a ordenação, por isso o cálculo
      * anterior é sempre descartado e refeito.
      */
-    public function calcular(string $curso, string $periodo): array
+    public function calcular(string $curso, string $periodo, int $cycleId): array
     {
-        return DB::transaction(function () use ($curso, $periodo) {
-            $vagasTotal = (int) (CursoVaga::where('curso', $curso)->where('periodo', $periodo)->value('vagas') ?? 0);
+        if (Candidatura::where('curso', $curso)
+            ->where('periodo', $periodo)
+            ->where('admission_cycle_id', $cycleId)
+            ->whereNotNull('resultado_publicado_em')
+            ->exists()) {
+            throw ValidationException::withMessages([
+                'curso' => 'Os resultados finais deste curso e período já foram publicados. Uma correcção exige um procedimento próprio.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($curso, $periodo, $cycleId) {
+            $vagasTotal = (int) (CursoVaga::where('curso', $curso)->where('periodo', $periodo)->where('admission_cycle_id', $cycleId)->value('vagas') ?? 0);
             $agora = now();
             $utilizadorId = Auth::id();
 
             $base = Candidatura::where('curso', $curso)
                 ->where('periodo', $periodo)
+                ->where('admission_cycle_id', $cycleId)
                 ->where('pagamento_confirmado', true);
 
             (clone $base)->update([
@@ -65,11 +77,13 @@ class AdmissaoService
                     'resultado_calculado_por' => $utilizadorId,
                 ]);
 
-            $vagasRestantesGerais = $vagasTotal;
+            $categorias = Candidatura::categoriasEspeciaisPermitidas($curso);
+            $quotaPorCategoria = (int) round($vagasTotal * self::QUOTA_CATEGORIA_ESPECIAL);
+            $vagasRestantesGerais = max(0, $vagasTotal - count($categorias) * $quotaPorCategoria);
             $resumo = ['vagas_total' => $vagasTotal, 'categorias' => []];
 
-            foreach (Candidatura::categoriasEspeciaisPermitidas($curso) as $categoria) {
-                $quota = (int) round($vagasTotal * self::QUOTA_CATEGORIA_ESPECIAL);
+            foreach ($categorias as $categoria) {
+                $quota = $quotaPorCategoria;
 
                 $elegiveis = (clone $base)
                     ->where('necessidade_especial', $categoria)

@@ -41,6 +41,16 @@ class CandidaturaToggleTest extends TestCase
             $table->string('role');
             $table->timestamps();
         });
+        Schema::create('admission_cycles', function (Blueprint $table) {
+            $table->id();
+            $table->string('code')->unique();
+            $table->unsignedTinyInteger('active_key')->nullable()->unique();
+            $table->timestamps();
+        });
+        DB::table('admission_cycles')->insert([
+            'id' => 1, 'code' => '2026/2027', 'active_key' => 1,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
 
         $this->withHeader('User-Agent', 'CandidaturaTestBot');
     }
@@ -127,6 +137,7 @@ class CandidaturaToggleTest extends TestCase
     {
         Schema::create('candidaturas', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('admission_cycle_id');
             foreach ([
                 'nome', 'filiacao_pai', 'filiacao_mae', 'data_nascimento',
                 'naturalidade_municipio', 'naturalidade_provincia', 'bi',

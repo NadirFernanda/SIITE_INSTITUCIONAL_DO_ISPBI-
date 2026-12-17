@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Presidencia;
 
 use App\Http\Controllers\Controller;
 use App\Models\Candidatura;
+use App\Models\AdmissionCycle;
 use App\Models\CursoVaga;
 use App\Services\AdmissaoService;
+use App\Services\PublicacaoResultadosService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Cálculo de resultados de admissão (admitido/não admitido) por curso e
@@ -16,15 +19,20 @@ use Illuminate\Http\Request;
  */
 class ResultadosController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $cycles = AdmissionCycle::orderByDesc('id')->get();
+        $cycle = $request->filled('cycle')
+            ? AdmissionCycle::findOrFail($request->integer('cycle'))
+            : AdmissionCycle::active();
         $linhas = [];
 
         foreach (Candidatura::$cursos as $curso) {
             foreach (Candidatura::periodosPermitidos($curso) as $periodo) {
-                $vagas = (int) (CursoVaga::where('curso', $curso)->where('periodo', $periodo)->value('vagas') ?? 0);
+                $vagas = (int) (CursoVaga::where('curso', $curso)->where('periodo', $periodo)->where('admission_cycle_id', $cycle->id)->value('vagas') ?? 0);
 
                 $baseQuery = Candidatura::where('curso', $curso)->where('periodo', $periodo)
+                    ->where('admission_cycle_id', $cycle->id)
                     ->where('pagamento_confirmado', true);
 
                 $linhas[] = [
@@ -33,17 +41,19 @@ class ResultadosController extends Controller
                     'vagas' => $vagas,
                     'totalCandidatos' => (clone $baseQuery)->count(),
                     'calculado' => (clone $baseQuery)->whereNotNull('resultado_admissao')->exists(),
+                    'publicado' => (clone $baseQuery)->whereNotNull('resultado_publicado_em')->exists(),
                     'admitidos' => (clone $baseQuery)->where('resultado_admissao', 'admitido')->count(),
                 ];
             }
         }
 
-        return view('presidencia.resultados.index', compact('linhas'));
+        return view('presidencia.resultados.index', compact('linhas', 'cycle', 'cycles'));
     }
 
     public function actualizarVagas(Request $request)
     {
         $dados = $request->validate([
+            'cycle_id' => ['required', 'integer', Rule::in([AdmissionCycle::active()->id])],
             'vagas' => ['required', 'array'],
             'vagas.*' => ['nullable', 'integer', 'min:0'],
         ]);
@@ -52,7 +62,7 @@ class ResultadosController extends Controller
             [$curso, $periodo] = explode('|', $chave, 2);
 
             CursoVaga::updateOrCreate(
-                ['curso' => $curso, 'periodo' => $periodo],
+                ['admission_cycle_id' => $dados['cycle_id'], 'curso' => $curso, 'periodo' => $periodo],
                 ['vagas' => (int) $valor]
             );
         }
@@ -63,27 +73,46 @@ class ResultadosController extends Controller
     public function calcular(Request $request, AdmissaoService $admissaoService)
     {
         $dados = $request->validate([
+            'cycle_id' => ['required', 'integer', Rule::in([AdmissionCycle::active()->id])],
             'curso' => ['required', 'string'],
             'periodo' => ['required', 'string'],
         ]);
 
-        $admissaoService->calcular($dados['curso'], $dados['periodo']);
+        $admissaoService->calcular($dados['curso'], $dados['periodo'], $dados['cycle_id']);
 
-        return redirect()->route('presidencia.resultados.show', $dados)
+        return redirect()->route('presidencia.resultados.show', ['cycle' => $dados['cycle_id'], 'curso' => $dados['curso'], 'periodo' => $dados['periodo']])
             ->with('success', 'Resultados calculados.');
+    }
+
+    public function publicar(Request $request, PublicacaoResultadosService $publicacao)
+    {
+        $dados = $request->validate([
+            'cycle_id' => ['required', 'integer', Rule::in([AdmissionCycle::active()->id])],
+            'curso' => ['required', 'string'],
+            'periodo' => ['required', 'string'],
+        ]);
+
+        $total = $publicacao->publicar($dados['curso'], $dados['periodo'], $dados['cycle_id']);
+
+        return redirect()->route('presidencia.resultados.show', ['cycle' => $dados['cycle_id'], 'curso' => $dados['curso'], 'periodo' => $dados['periodo']])
+            ->with('success', "{$total} resultados finais publicados no site público.");
     }
 
     public function show(Request $request)
     {
+        $cycle = $request->filled('cycle')
+            ? AdmissionCycle::findOrFail($request->integer('cycle'))
+            : AdmissionCycle::active();
         $curso = $request->query('curso');
         $periodo = $request->query('periodo');
 
         abort_unless(in_array($curso, Candidatura::$cursos, true), 404);
         abort_unless(in_array($periodo, Candidatura::periodosPermitidos($curso), true), 404);
 
-        $vagas = (int) (CursoVaga::where('curso', $curso)->where('periodo', $periodo)->value('vagas') ?? 0);
+        $vagas = (int) (CursoVaga::where('curso', $curso)->where('periodo', $periodo)->where('admission_cycle_id', $cycle->id)->value('vagas') ?? 0);
 
         $candidatos = Candidatura::where('curso', $curso)->where('periodo', $periodo)
+            ->where('admission_cycle_id', $cycle->id)
             ->where('pagamento_confirmado', true)
             ->orderByRaw('nota_exame IS NULL, nota_exame DESC')
             ->orderBy('id')
@@ -110,6 +139,6 @@ class ResultadosController extends Controller
             ];
         }
 
-        return view('presidencia.resultados.show', compact('curso', 'periodo', 'vagas', 'candidatos', 'resumoGrupos'));
+        return view('presidencia.resultados.show', compact('curso', 'periodo', 'vagas', 'candidatos', 'resumoGrupos', 'cycle'));
     }
 }

@@ -1,88 +1,50 @@
 @extends('layouts.site')
 
-
 @section('content')
 <div class="institutional-page">
-@include('partials.page-hero', [
-    'title'      => 'Resultados de Exames',
-    'subtitle'   => 'Consulte as suas notas online no Portal do Estudante.',
-    'breadcrumb' => 'Resultados de Exames',
-])
+    @include('partials.page-hero', [
+        'title' => 'Resultados finais de admissão',
+        'subtitle' => 'Consulte o resultado da sua candidatura.',
+        'breadcrumb' => 'Resultados finais',
+    ])
+    <section class="max-w-2xl mx-auto px-4 py-12">
+        <div class="bg-white rounded-xl shadow p-6 sm:p-8">
+            <h1 class="text-2xl font-bold text-[#1e3a5f] mb-4">Consultar resultado</h1>
+            <p class="text-gray-600 mb-6">Introduza o número da ficha e o BI indicado na candidatura. O resultado aparece depois da publicação oficial.</p>
 
-  <!-- Informação -->
-  <section class="py-8 bg-yellow-50 border-b scroll-reveal">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-start">
-        <svg class="w-6 h-6 text-yellow-600 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-        </svg>
-        <div>
-          <h3 class="font-bold text-gray-900 mb-2">Importante</h3>
-          <p class="text-gray-700">
-            As notas são publicadas até 7 dias úteis após a realização dos exames. 
-            Em caso de discrepância, o estudante tem o direito de solicitar a revisão da prova no prazo de 48 horas após a publicação.
-          </p>
+            <form method="POST" action="{{ route('resultados.consultar') }}" class="space-y-4">
+                @csrf
+                <div>
+                    <label for="ficha" class="block font-semibold mb-1">Número da ficha</label>
+                    <input id="ficha" name="ficha" type="number" min="1" required value="{{ old('ficha') }}" class="w-full rounded-lg border border-gray-300 p-3">
+                    @error('ficha')<p class="text-red-700 text-sm mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="bi" class="block font-semibold mb-1">Bilhete de Identidade</label>
+                    <input id="bi" name="bi" type="text" maxlength="14" required value="{{ old('bi') }}" class="w-full rounded-lg border border-gray-300 p-3">
+                    @error('bi')<p class="text-red-700 text-sm mt-1">{{ $message }}</p>@enderror
+                </div>
+                <button type="submit" class="rounded-lg bg-[#1e3a5f] px-6 py-3 font-semibold text-white">Consultar</button>
+            </form>
+
+            @if(request()->isMethod('post'))
+                @if($candidatura)
+                    <div class="mt-8 rounded-lg border border-blue-200 bg-blue-50 p-5" role="status">
+                        <p class="font-semibold text-[#1e3a5f]">{{ $candidatura->nome }}</p>
+                        <p>Curso: {{ $candidatura->curso }}</p>
+                        <p>Edição: {{ $candidatura->admissionCycle?->code }}</p>
+                        <p>Nota final: {{ number_format($candidatura->nota_final, 2, ',', '.') }}</p>
+                        <p>Prova de admissão: <strong>{{ $candidatura->nota_final >= \App\Services\AdmissaoService::NOTA_MINIMA_POSITIVA ? 'Aprovado' : 'Reprovado' }}</strong></p>
+                        <p class="font-bold mt-2">Admissão: {{ $candidatura->resultado_final === 'admitido' ? 'Admitido' : 'Não admitido' }}</p>
+                        @if($candidatura->resultado_final !== 'admitido' && $candidatura->nota_final >= \App\Services\AdmissaoService::NOTA_MINIMA_POSITIVA)
+                            <p class="text-sm mt-2">Aprovou na prova, mas não obteve vaga na lista de admissão.</p>
+                        @endif
+                    </div>
+                @else
+                    <p class="mt-8 rounded-lg border border-amber-200 bg-amber-50 p-4" role="status">Não foi encontrado um resultado final publicado para estes dados. Confirme o número da ficha e o BI ou aguarde a publicação oficial.</p>
+                @endif
+            @endif
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Sistema de Consulta -->
-  <section class="py-16 bg-gray-50 scroll-reveal">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Formulário de Acesso -->
-      <div class="bg-white rounded-lg shadow-md p-8 mb-8 interactive-card">
-        <h2 class="text-2xl font-bold text-gray-900 mb-6">Acesso ao Portal de Resultados</h2>
-        <p class="text-gray-600 mb-6">
-          Faça login com as suas credenciais do Portal do Estudante para consultar os resultados.
-        </p>
-
-
-        <p class="text-gray-600 mb-8">
-          O acesso ao Portal de Resultados é feito diretamente no sistema externo do ISP-BIE.
-          Utilize as suas credenciais do Portal do Estudante.
-        </p>
-
-        <a
-          href="https://app.multiplo.io/isp-bie/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="institutional-button w-full py-3 rounded-lg font-semibold"
-        >
-          <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-          </svg>
-          Aceder ao Portal de Resultados
-        </a>
-
-        <!-- Links -->
-        <div class="mt-6 pt-6 border-t border-gray-200 text-center">
-          <a href="https://portal.ispbie.ao" target="_blank" rel="noopener noreferrer" class="text-[#1e3a5f] hover:text-[#a43a15] hover:underline text-sm font-semibold">
-            Esqueceu a senha?
-          </a>
-          <span class="text-gray-400 mx-3">|</span>
-          <a href="https://portal.ispbie.ao" target="_blank" rel="noopener noreferrer" class="text-[#1e3a5f] hover:text-[#a43a15] hover:underline text-sm font-semibold">
-            Primeiro acesso? Criar conta
-          </a>
-        </div>
-      </div>
-
-      <!-- Conteúdo de demonstração de resultados e FAQ removido conforme solicitado -->
-    </div>
-  </section>
-
-  <!-- FAQ removido conforme solicitado -->
-
-  <!-- CTA -->
-  <section class="py-12 bg-gray-50">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <x-institutional-cta title="Precisa de Ajuda?"
-          description="Entre em contacto com os Serviços Académicos para esclarecimento de dúvidas."
-          button-text="Contactar Serviços Académicos" href="/contactos"
-          secondary-text="Ver Guia do Estudante" secondary-href="/guia-estudante" />
-  </section>
-
+    </section>
 </div>
 @endsection
-

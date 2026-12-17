@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\CandidaturaReceived;
 use App\Models\AuditLog;
 use App\Models\Candidatura;
+use App\Models\AdmissionCycle;
 use App\Services\WhatsAppService;
 use App\Support\CsvSanitizer;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -233,6 +234,7 @@ class CandidaturaController extends Controller
             'curso'                  => ['required', 'string', 'in:' . implode(',', Candidatura::$cursos),
                 Rule::unique('candidaturas')->where(fn($q) =>
                     $q->where('bi', $request->input('bi'))->where('periodo', $request->input('periodo'))
+                      ->where('admission_cycle_id', $candidatura->admission_cycle_id)
                 )->ignore($candidatura->id),
             ],
             'periodo'                => ['required', Rule::in(Candidatura::periodosPermitidos($curso))],
@@ -304,6 +306,7 @@ class CandidaturaController extends Controller
 
     public function store(Request $request)
     {
+        $cycleId = AdmissionCycle::active()->id;
         $periodo      = $request->input('periodo');
         $periodoLabel = $periodo === 'pos-laboral' ? 'Pós-Laboral' : 'Regular';
         $curso        = $request->input('curso');
@@ -342,6 +345,7 @@ class CandidaturaController extends Controller
                 Rule::unique('candidaturas')->where(fn($q) =>
                     $q->where('bi', $request->input('bi'))
                       ->where('periodo', $request->input('periodo'))
+                      ->where('admission_cycle_id', $cycleId)
                 ),
             ],
             'periodo'                => ['required', Rule::in(Candidatura::periodosPermitidos($curso))],
@@ -370,6 +374,7 @@ class CandidaturaController extends Controller
         ]);
         $data['trabalhador'] = $request->input('trabalhador') === 'sim';
 
+        $data['admission_cycle_id'] = $cycleId;
         try {
             $candidatura = Candidatura::create($data);
         } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {

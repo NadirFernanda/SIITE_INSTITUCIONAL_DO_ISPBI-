@@ -5,12 +5,43 @@ namespace App\Http\Controllers\Secretaria;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Candidatura;
+use App\Models\AdmissionCycle;
 use App\Services\WhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class CandidaturaController extends Controller
 {
+    public function admitidos(Request $request)
+    {
+        $cycles = AdmissionCycle::orderByDesc('id')->get();
+        $cycle = $request->filled('cycle')
+            ? AdmissionCycle::findOrFail($request->integer('cycle'))
+            : null;
+        $query = Candidatura::query()
+            ->with('admissionCycle')
+            ->where('resultado_final', 'admitido')
+            ->whereNotNull('resultado_publicado_em')
+            ->orderByDesc('resultado_publicado_em')
+            ->orderBy('nome');
+
+        if ($cycle) {
+            $query->where('admission_cycle_id', $cycle->id);
+        }
+
+        if ($request->filled('q')) {
+            $query->buscaTexto($request->input('q'), ['nome', 'email', 'bi', 'telefone']);
+        }
+
+        if ($request->filled('curso')) {
+            $query->where('curso', $request->input('curso'));
+        }
+
+        $admitidos = $query->paginate(25)->withQueryString();
+
+        return view('secretaria.admitidos.index', compact('admitidos', 'cycle', 'cycles'));
+    }
+
     public function index(Request $request)
     {
         // Não confirmadas primeiro (precisam de acção), confirmadas por último —

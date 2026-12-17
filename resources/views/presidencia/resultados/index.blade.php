@@ -12,8 +12,19 @@
     <div style="background:#dcfce7;color:#15803d;padding:10px 16px;border-radius:8px;margin-bottom:16px;font-weight:600;">{{ session('success') }}</div>
     @endif
 
+    <form method="GET" action="{{ route('presidencia.resultados.index') }}" style="margin-bottom:20px;">
+        <label for="cycle">Edição de admissão</label>
+        <select id="cycle" name="cycle" onchange="this.form.submit()">
+            @foreach($cycles as $option)
+                <option value="{{ $option->id }}" @selected($option->id === $cycle->id)>{{ $option->code }}{{ $option->active_key ? ' (activa)' : '' }}</option>
+            @endforeach
+        </select>
+        <button type="submit">Ver</button>
+    </form>
+
     <form method="POST" action="{{ route('presidencia.resultados.vagas') }}">
         @csrf
+        <input type="hidden" name="cycle_id" value="{{ $cycle->id }}">
         <div style="overflow-x:auto;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
         <table style="width:100%;border-collapse:collapse;">
             <thead>
@@ -33,11 +44,13 @@
                     <td style="padding:10px 14px;">{{ $linha['curso'] }}</td>
                     <td style="padding:10px 14px;">{{ $linha['periodo'] === 'pos-laboral' ? 'Pós-Laboral' : 'Regular' }}</td>
                     <td style="padding:10px 14px;text-align:center;">
-                        <input type="number" min="0" name="vagas[{{ $linha['curso'] }}|{{ $linha['periodo'] }}]" value="{{ $linha['vagas'] }}" style="width:80px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;">
+                        <input type="number" min="0" name="vagas[{{ $linha['curso'] }}|{{ $linha['periodo'] }}]" value="{{ $linha['vagas'] }}" @disabled(!$cycle->active_key) style="width:80px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;">
                     </td>
                     <td style="padding:10px 14px;text-align:center;">{{ $linha['totalCandidatos'] }}</td>
                     <td style="padding:10px 14px;text-align:center;">
-                        @if($linha['calculado'])
+                        @if($linha['publicado'])
+                            <span style="background:#dbeafe;color:#1e3a8a;padding:3px 10px;border-radius:999px;font-size:0.82rem;font-weight:600;white-space:nowrap;">Publicado</span>
+                        @elseif($linha['calculado'])
                             <span style="background:#dcfce7;color:#15803d;padding:3px 10px;border-radius:999px;font-size:0.82rem;font-weight:600;white-space:nowrap;">Calculado</span>
                         @else
                             <span style="background:#fef3c7;color:#b45309;padding:3px 10px;border-radius:999px;font-size:0.82rem;font-weight:600;white-space:nowrap;">Por calcular</span>
@@ -45,14 +58,14 @@
                     </td>
                     <td style="padding:10px 14px;text-align:center;">{{ $linha['admitidos'] }}</td>
                     <td style="padding:10px 14px;text-align:center;white-space:nowrap;">
-                        <a href="{{ route('presidencia.resultados.show', ['curso' => $linha['curso'], 'periodo' => $linha['periodo']]) }}" style="color:#1565c0;font-weight:600;text-decoration:none;">Ver / Calcular</a>
+                        <a href="{{ route('presidencia.resultados.show', ['cycle' => $cycle->id, 'curso' => $linha['curso'], 'periodo' => $linha['periodo']]) }}" style="color:#1565c0;font-weight:600;text-decoration:none;">Ver / Calcular</a>
                     </td>
                 </tr>
                 @endforeach
             </tbody>
         </table>
         </div>
-        <button type="submit" style="margin-top:16px;background:#1e3a5f;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-weight:700;cursor:pointer;">Guardar vagas</button>
+        @if($cycle->active_key)<button type="submit" style="margin-top:16px;background:#1e3a5f;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-weight:700;cursor:pointer;">Guardar vagas</button>@endif
     </form>
 </div>
 @endsection
