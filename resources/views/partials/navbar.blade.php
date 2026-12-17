@@ -1,14 +1,14 @@
 ﻿<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-white text-[#1e3a5f] px-3 py-2 rounded shadow z-60">Saltar para o conteúdo</a>
 
-<header x-data="{ mobileMenuOpen: false, openExtMobile: false, openMobile: false, openInfraMobile: false, openInfra: false, openInst: false, openExt: false }"
+<header x-data="{ mobileMenuOpen: false, openExtMobile: false, openMobile: false, openInfraMobile: false, openInfra: false, openQuick: false, openInst: false, openExt: false }"
         class="sticky top-0 z-50 shadow-sm">
   <!-- Barra de acento — topo da página -->
   <div style="background:#F05A28;height:3px;"></div>
 
   <!-- Barra de utilidade - Desktop -->
-  <div class="hidden md:flex w-full" style="background:#0f1f3d;color:#ffffff;">
-  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs font-medium tracking-wide py-2">
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="hidden lg:flex w-full" style="background:#0f1f3d;color:#ffffff;">
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 text-xs font-medium tracking-wide py-2">
+  <div class="flex shrink-0 items-center gap-2 whitespace-nowrap">
     <a href="{{ route('contactos') }}" class="flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F05A28]" aria-label="Contacto">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2l2 5 3-1 3 1 2-5h2a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V5z"/></svg>
       Contacto
@@ -17,16 +17,16 @@
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Webmail
     </a>
-    <a href="{{ route('servicos') }}" class="flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F05A28]" aria-label="Serviços">
+    <a href="{{ route('servicos') }}" class="hidden xl:flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F05A28]" aria-label="Serviços">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20H5a2 2 0 01-2-2V7a2 2 0 012-2h4l2 3h6a2 2 0 012 2v7a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Serviços
     </a>
   </div>
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="flex shrink-0 items-center gap-2 whitespace-nowrap">
 
     <!-- Dropdown Infraestrutura Digital - Barra cinza (Desktop) -->
     <div data-dd class="relative">
-              <button @click.stop="openInfra = !openInfra; openInst = false; openExt = false" @keydown.escape="openInfra = false"
+              <button @click.stop="openInfra = !openInfra; openQuick = false; openInst = false; openExt = false" @keydown.escape="openInfra = false"
                 class="flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F05A28]"
                 :aria-expanded="openInfra ? 'true' : 'false'" aria-haspopup="true" aria-controls="infra-dropdown">
               <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M8 21h8M12 17v4"/></svg>
@@ -50,23 +50,22 @@
       Concursos Públicos
     </a>
 
-    <!-- Links de estudantes movidos para a barra inferior -->
-    <a href="{{ route('calendario-academico') }}" class="flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] whitespace-nowrap">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Calendário Académico
-    </a>
-    <a href="{{ route('guia-estudante') }}" class="flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] whitespace-nowrap">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20l9-5-9-5-9 5 9 5z" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Guia do Estudante
-    </a>
-    <a href="{{ route('research4life') }}" class="flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] whitespace-nowrap">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
-      Research4Life
-    </a>
-    <a href="{{ route('resultados') }}" class="flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] whitespace-nowrap">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 13v6M12 9v10M17 5v14" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Resultados de Exames
-    </a>
+    <div class="relative" @click.outside="openQuick = false" @keydown.escape.window="openQuick = false">
+      <button type="button" @click.stop="openQuick = !openQuick; openInfra = false"
+              class="flex items-center gap-1 text-[#a8c4e0] hover:underline hover:text-[#F05A28] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F05A28]"
+              :aria-expanded="openQuick ? 'true' : 'false'" aria-haspopup="true" aria-controls="quick-links-dropdown">
+        Mais
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <div id="quick-links-dropdown" x-show="openQuick" x-cloak
+           class="absolute right-0 mt-2 w-56 rounded-lg bg-[#1e3a5f] p-2 text-sm text-white shadow-lg z-50">
+        <a href="{{ route('servicos') }}" class="block xl:hidden rounded px-3 py-2 hover:bg-[#2a4d78]">Serviços</a>
+        <a href="{{ route('calendario-academico') }}" class="block rounded px-3 py-2 hover:bg-[#2a4d78]">Calendário Académico</a>
+        <a href="{{ route('guia-estudante') }}" class="block rounded px-3 py-2 hover:bg-[#2a4d78]">Guia do Estudante</a>
+        <a href="{{ route('research4life') }}" class="block rounded px-3 py-2 hover:bg-[#2a4d78]">Research4Life</a>
+        <a href="{{ route('resultados') }}" class="block rounded px-3 py-2 hover:bg-[#2a4d78]">Resultados de Exames</a>
+      </div>
+    </div>
     @auth
       @if(Auth::user()->hasRole('alumni') && Auth::user()->aprovado)
         <a href="{{ route('portal.dashboard') }}"
@@ -119,7 +118,7 @@
       </a>
       <!-- Dropdown Institucional - Desktop -->
       <div data-dd class="relative inline-block">
-        <button @click.stop="openInst = !openInst; openInfra = false; openExt = false" @keydown.escape="openInst = false"
+        <button @click.stop="openInst = !openInst; openInfra = false; openQuick = false; openExt = false" @keydown.escape="openInst = false"
           class="flex items-center gap-1 text-[#1e3a5f] hover:text-[#F05A28] font-semibold uppercase text-[13px] tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F05A28]"
           :aria-expanded="openInst ? 'true' : 'false'" aria-haspopup="true" aria-controls="institucional-dropdown">
           <span><svg class="w-5 h-5 mr-1 text-[#1e3a5f]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 21V7a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2h2a2 2 0 0 1 2 2v14H3zm2-2h14V7a1 1 0 0 0-1-1h-2v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6H4a1 1 0 0 0-1 1v12zm4-12V4h6v3H7z"/></svg></span> INSTITUCIONAL
@@ -145,7 +144,7 @@
       </div>
       <!-- Dropdown Extensão Universitária - Desktop -->
       <div data-dd class="relative inline-block">
-        <button @click.stop="openExt = !openExt; openInfra = false; openInst = false" @keydown.escape="openExt = false"
+        <button @click.stop="openExt = !openExt; openInfra = false; openQuick = false; openInst = false" @keydown.escape="openExt = false"
           class="flex items-center gap-1 text-[#1e3a5f] hover:text-[#F05A28] font-semibold uppercase text-[13px] tracking-widest"
                 :aria-expanded="openExt ? 'true' : 'false'" aria-haspopup="true">
           <span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
